@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Jano Gym — Business Rules Tests</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #F6F8FC; color: #181B27; padding: 24px; }
+    .pass { color: #15803D; font-weight: bold; }
+    .fail { color: #BA1A1A; font-weight: bold; }
+    ul { list-style: none; padding: 0; }
+    li { background: #fff; border: 1px solid #E5EAF2; padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>اختبارات قواعد العمل — Jano Gym</h1>
+  <p id="summary"></p>
+  <ul id="results"></ul>
+
+  <script src="../core/config.js"></script>
+  <script src="../core/event-bus.js"></script>
+  <script src="../core/storage.js"></script>
+  <script src="../core/section.js"></script>
+  <script src="../core/permissions.js"></script>
+  <script src="../core/auth.js"></script>
+  <script src="../shared/utils/dom.js"></script>
+  <script src="../shared/utils/format.js"></script>
+  <script src="../core/mock-db.js"></script>
+  <script src="../modules/settings/services/settings-service.js"></script>
+  <script src="../modules/trainees/services/trainees-service.js"></script>
+  <script src="../modules/subscriptions/services/subscriptions-service.js"></script>
+  <script src="../modules/attendance/services/attendance-service.js"></script>
+  <script src="../modules/quick-services/services/quick-service.js"></script>
+  <script src="../modules/accounts/services/accounts-service.js"></script>
+
+  <script>
+    (function (window) {
+      'use strict';
+      var JG = window.JanoGym;
+      var results = document.getElementById('results');
+      var passed = 0;
+      var failed = 0;
+
+      function assert(name, condition) {
+        var li = document.createElement('li');
+        if (condition) {
+          passed++;
+          li.innerHTML = '<span class="pass">PASS</span> — ' + JG.Dom.escapeHtml(name);
+        } else {
+          failed++;
+          li.innerHTML = '<span class="fail">FAIL</span> — ' + JG.Dom.escapeHtml(name);
+        }
+        results.appendChild(li);
+      }
+
+      JG.Section.init();
+      JG.DB.reset();
+
+      // 1. Package calculation
+      var pkgHalf = JG.DB.computePackage('day_by_day', 'half');
+      assert('Half month day_by_day = 6 sessions & 150 EGP', pkgHalf.totalSessions === 6 && pkgHalf.totalPrice === 150 && pkgHalf.days === 15);
+      var pkg75 = JG.DB.computePackage('daily', 'three_quarter');
+      assert('Three-quarter daily = 15 sessions & 338 EGP', pkg75.totalSessions === 15 && pkg75.totalPrice === 338 && pkg75.days === 21);
+
+      // 2. Settings price update does NOT alter existing subscriptions
+      var oldPriceBefore = JG.DB.getLatestSubscription(1).totalPrice;
+      JG.Modules.Settings.Service.savePrices({ plan_day_by_day_price: 400, plan_daily_price: 500, single_session_price: 60, sauna_steam_price: 160, jacuzzi_price: 170 });
+      assert('Settings update preserves existing subscription price', JG.DB.getLatestSubscription(1).totalPrice === oldPriceBefore);
+      assert('Settings update applies to new calculations', JG.DB.computePackage('day_by_day', 'full').totalPrice === 400);
+
+      // 3. Migration creates zero payments and zero attendance
+      var payCountBefore = JG.DB.listBySection('payments').length;
+      var attCountBefore = JG.DB.listBySection('attendance').length;
+      var mig = JG.Modules.Trainees.Service.migrateExisting({ fullName: 'متدرب منقول', planKey: 'day_by_day', packageKey: 'full', totalSessions: 12, usedSessions: 5 });
+      assert('Migration succeeds with isMigrated=true', mig.ok && mig.subscription.isMigrated === true);
+      assert('Migration creates zero payment and zero attendance', JG.DB.listBySection('payments').length === payCountBefore && JG.DB.listBySection('attendance').length === attCountBefore);
+
+      // 4. Renewal preserves history
+      var subsBeforeRenew = JG.DB.listBySection('subscriptions').length;
+      var ren = JG.Modules.Subscriptions.Service.renew({ traineeId: 3, planKey: 'day_by_day', packageKey: 'full', paidAmount: 200 });
+      assert('Renewal creates a new independent subscription', ren.ok && JG.DB.listBySection('subscriptions').length === subsBeforeRenew + 1);
+
+      // 5. Attendance states
+      var expEmpty = JG.Modules.Attendance.Service.checkIn(3, false); // after renew? test trainee 3 before renew is covered; check active trainee 1:
+      var activeCheck = JG.Modules.Attendance.Service.checkIn(1, false);
+      assert('Active check-in deducts 1 session', activeCheck.ok && activeCheck.remainingAfter === 4);
+
+      var expNoOv = JG.Modules.Attendance.Service.checkIn(2, false);
+      assert('Expired with sessions blocks normal check-in', expNoOv.ok === false);
+      var expEndBefore = JG.DB.getLatestSubscription(2).endDate;
+      var expWithOv = JG.Modules.Attendance.Service.checkIn(2, true);
+      assert('Expired with sessions allows captain override and keeps endDate', expWithOv.ok && JG.DB.getLatestSubscription(2).endDate === expEndBefore);
+
+      // 6. Quick services
+      var qsNoName = JG.Modules.QuickServices.Service.record({ serviceKey: 'single_session', traineeName: '', amount: 50 });
+      assert('Quick service single_session requires trainee name', qsNoName.ok === false);
+      var qsSauna = JG.Modules.QuickServices.Service.record({ serviceKey: 'sauna_steam', traineeName: '', amount: 150 });
+      assert('Quick service sauna_steam allows empty name', qsSauna.ok === true);
+
+      // 7. Debt cancellation audit-safe (no income/expense added)
+      var payBeforeCd = JG.DB.listBySection('payments').length;
+      var expBeforeCd = JG.DB.listBySection('expenses').length;
+      var cd = JG.Modules.Accounts.Service.cancelDebt(1, 'إعفاء إداري');
+      assert('Debt cancellation zeroes remainingDebt & logs audit', cd.ok && JG.DB.getLatestSubscription(1).remainingDebt === 0 && JG.DB.listBySection('debtCancellations').length === 1);
+      assert('Debt cancellation creates NO income or expense', JG.DB.listBySection('payments').length === payBeforeCd && JG.DB.listBySection('expenses').length === expBeforeCd);
+
+      // Clean reset so browser localStorage isn't mutated after viewing tests
+      JG.DB.reset();
+      document.getElementById('summary').textContent = 'النتيجة: ' + passed + ' ناجح / ' + failed + ' فاشل';
+    })(window);
+  </script>
+</body>
+</html>
