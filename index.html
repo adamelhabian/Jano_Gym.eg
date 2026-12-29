@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jano Gym — نظام إدارة الجيم</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Core -->
+  <script src="core/config.js"></script>
+  <script src="core/event-bus.js"></script>
+  <script src="core/storage.js"></script>
+  <script src="core/http.js"></script>
+  <script src="core/section.js"></script>
+  <script src="core/permissions.js"></script>
+  <script src="core/auth.js"></script>
+  <script src="core/router.js"></script>
+
+  <!-- Shared -->
+  <script src="shared/utils/dom.js"></script>
+  <script src="shared/utils/format.js"></script>
+  <script src="shared/validators/validator.js"></script>
+  <script src="shared/components/icons.js"></script>
+  <script src="shared/components/toast.js"></script>
+  <script src="shared/components/modal.js"></script>
+  <script src="shared/layouts/app-shell.js"></script>
+
+  <!-- Foundation Bootstrap -->
+  <script>
+    (function (window) {
+      'use strict';
+
+      var JG = window.JanoGym;
+      var root = document.getElementById('app');
+      var outlet;
+
+      JG.Section.init();
+      JG.Auth.init();
+
+      outlet = JG.AppShell.render(root, JG.Config.ROUTES.DASHBOARD, true);
+
+      function renderFoundationPlaceholder(routeName) {
+        return function (ctx) {
+          JG.AppShell.updateActiveNav(ctx.path);
+          ctx.outlet.innerHTML =
+            '<div class="page-header">' +
+              '<div>' +
+                '<h1 class="page-title">' + JG.Dom.escapeHtml(routeName) + '</h1>' +
+                '<p class="page-subtitle">تم تجهيز الأساس البرمجي فقط — لم يتم تنفيذ صفحات التطبيق بعد.</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<p>المسار الحالي: <code>' + JG.Dom.escapeHtml(ctx.path) + '</code></p>' +
+              '<p>القسم النشط: <strong>' + JG.Dom.escapeHtml(JG.Section.getCurrent().nameAr) + '</strong></p>' +
+            '</div>';
+        };
+      }
+
+      JG.Router.register(JG.Config.ROUTES.LOGIN, { requiresAuth: false, handler: renderFoundationPlaceholder('تسجيل الدخول') });
+      JG.Router.register(JG.Config.ROUTES.DASHBOARD, { requiresAuth: false, handler: renderFoundationPlaceholder('الرئيسية') });
+      JG.Router.register(JG.Config.ROUTES.ATTENDANCE, { requiresAuth: false, handler: renderFoundationPlaceholder('تسجيل الحضور') });
+      JG.Router.register(JG.Config.ROUTES.TRAINEES, { requiresAuth: false, handler: renderFoundationPlaceholder('المتدربين') });
+      JG.Router.register(JG.Config.ROUTES.SUBSCRIPTIONS, { requiresAuth: false, handler: renderFoundationPlaceholder('الاشتراكات') });
+      JG.Router.register(JG.Config.ROUTES.ACCOUNTS, { requiresAuth: false, handler: renderFoundationPlaceholder('الحسابات') });
+      JG.Router.register(JG.Config.ROUTES.QUICK_SERVICES, { requiresAuth: false, handler: renderFoundationPlaceholder('خدمة سريعة') });
+      JG.Router.register(JG.Config.ROUTES.USERS, { requiresAuth: false, handler: renderFoundationPlaceholder('المستخدمين') });
+      JG.Router.register(JG.Config.ROUTES.SETTINGS, { requiresAuth: false, handler: renderFoundationPlaceholder('الإعدادات') });
+
+      JG.Router.init(outlet);
+    })(window);
+  </script>
+</body>
+</html>
