@@ -95,9 +95,9 @@
           '<div class="card">' +
             '<h2 class="card-title">الملخص المالي</h2>' +
             '<div class="kv-grid">' +
-              '<div><div class="kv-label">سعر الاشتراك الحالي</div><div class="kv-value tabular-nums">' + (sub ? JG.Format.currency(sub.totalPrice) : '0 ج.م') + '</div></div>' +
-              '<div><div class="kv-label">المدفوع للاشتراك الحالي</div><div class="kv-value tabular-nums" style="color:var(--color-success)">' + (sub ? JG.Format.currency(sub.paidAmount) : '0 ج.م') + '</div></div>' +
-              '<div><div class="kv-label">المتبقي للاشتراك الحالي</div><div class="kv-value tabular-nums">' + (sub ? JG.Format.currency(sub.remainingDebt) : '0 ج.م') + '</div></div>' +
+              '<div><div class="kv-label">سعر الاشتراك الحالي</div><div class="kv-value tabular-nums">' + (sub ? JG.Format.currency(sub.totalPrice) : '0 جنيه') + '</div></div>' +
+              '<div><div class="kv-label">المدفوع للاشتراك الحالي</div><div class="kv-value tabular-nums" style="color:var(--color-success)">' + (sub ? JG.Format.currency(sub.paidAmount) : '0 جنيه') + '</div></div>' +
+              '<div><div class="kv-label">المتبقي للاشتراك الحالي</div><div class="kv-value tabular-nums">' + (sub ? JG.Format.currency(sub.remainingDebt) : '0 جنيه') + '</div></div>' +
               '<div><div class="kv-label">إجمالي المديونية على كل الاشتراكات</div><div class="kv-value tabular-nums" style="color:' + (profile.totalDebt > 0 ? 'var(--color-error)' : 'var(--color-success)') + '">' + JG.Format.currency(profile.totalDebt) + '</div></div>' +
             '</div>' +
           '</div>' +

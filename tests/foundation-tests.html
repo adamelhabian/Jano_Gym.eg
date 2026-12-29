@@ -88,7 +88,7 @@
       assert('Auth clears session on logout', JG.Auth.isAuthenticated() === false);
 
       // Formatters & Validators
-      assert('Format.currency appends Egyptian pound', JG.Format.currency(1500) === '1,500 ج.م');
+      assert('Format.currency appends Egyptian pound', JG.Format.currency(1500) === '1,500 جنيه');
       assert('Dom.escapeHtml escapes HTML tags', JG.Dom.escapeHtml('<b>x</b>') === '&lt;b&gt;x&lt;/b&gt;');
       var v = JG.Validator.validate({ name: [JG.Validator.required], amount: [JG.Validator.positiveNumber] }, { name: '', amount: -5 });
       assert('Validator catches invalid fields', v.valid === false && Boolean(v.errors.name) && Boolean(v.errors.amount));

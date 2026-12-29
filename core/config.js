@@ -7,7 +7,7 @@
     APP_NAME: 'Jano Gym',
     APP_TITLE_AR: 'نظام إدارة الجيم',
     VERSION: '0.1.0-foundation',
-    CURRENCY_AR: 'ج.م',
+    CURRENCY_AR: 'جنيه',
     DEFAULT_SECTION: 'men',
     SECTIONS: {
       men: { id: 'men', nameAr: 'القسم الرجالي', active: true },

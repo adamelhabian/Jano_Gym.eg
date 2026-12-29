@@ -29,7 +29,7 @@
               '<td>' + (sub ? esc(sub.planName + ' (' + sub.packageName + ')') : '—') + '</td>' +
               '<td class="tabular-nums">' + (sub ? sub.usedSessions : 0) + '</td>' +
               '<td class="tabular-nums">' + r.remainingSessions + '</td>' +
-              '<td class="tabular-nums">' + (r.totalDebt > 0 ? '<span style="color:var(--color-error);font-weight:600">' + JG.Format.currency(r.totalDebt) + '</span>' : '0 ج.م') + '</td>' +
+              '<td class="tabular-nums">' + (r.totalDebt > 0 ? '<span style="color:var(--color-error);font-weight:600">' + JG.Format.currency(r.totalDebt) + '</span>' : '0 جنيه') + '</td>' +
               '<td class="tabular-nums">' + esc(r.lastAttendance) + '</td>' +
               '<td><span class="badge ' + badgeCls + '">' + badgeLbl + '</span></td>' +
             '</tr>';

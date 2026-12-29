@@ -2,7 +2,7 @@
   'use strict';
 
   var JG = window.JanoGym = window.JanoGym || {};
-  var currencyLabel = (JG.Config && JG.Config.CURRENCY_AR) ? JG.Config.CURRENCY_AR : 'ج.م';
+  var currencyLabel = (JG.Config && JG.Config.CURRENCY_AR) ? JG.Config.CURRENCY_AR : 'جنيه';
 
   function pad2(n) {
     return n < 10 ? '0' + n : String(n);
