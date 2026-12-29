@@ -3,7 +3,7 @@
   font-size: var(--font-size-display-lg);
   font-weight: 700;
   color: var(--color-deep-blue);
-  line-height: 1.25;
+  line-height: 42px;
   margin: 6px 0;
 }
 
@@ -84,6 +84,7 @@
 }
 
 .choice-card.is-selected {
+  border-width: 2px;
   border-color: var(--color-primary);
   background-color: var(--color-primary-container);
 }
