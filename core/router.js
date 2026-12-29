@@ -9,11 +9,25 @@
 
   function parseHash() {
     var raw = window.location.hash || '';
-    var path = raw.replace(/^#/, '');
-    if (!path || path.charAt(0) !== '/') {
-      return defaultRoute;
+    var clean = raw.replace(/^#/, '');
+    if (!clean || clean.charAt(0) !== '/') {
+      return { path: defaultRoute, query: {} };
     }
-    return path.split('?')[0];
+    var parts = clean.split('?');
+    var path = parts[0];
+    var query = {};
+    if (parts[1]) {
+      var pairs = parts[1].split('&');
+      var i;
+      var kv;
+      for (i = 0; i < pairs.length; i++) {
+        kv = pairs[i].split('=');
+        if (kv[0]) {
+          query[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+        }
+      }
+    }
+    return { path: path, query: query };
   }
 
   function renderNotFound(path) {
@@ -24,6 +38,7 @@
       '<div class="card">' +
         '<h2 class="card-title">الصفحة غير موجودة</h2>' +
         '<p>المسار المطلوب غير متاح حالياً: ' + (JG.Dom ? JG.Dom.escapeHtml(path) : path) + '</p>' +
+        '<div style="margin-top:16px"><a href="#/dashboard" class="btn btn-primary">العودة للرئيسية</a></div>' +
       '</div>';
   }
 
@@ -38,7 +53,8 @@
   }
 
   function resolve() {
-    var path = parseHash();
+    var parsed = parseHash();
+    var path = parsed.path;
     var route = routes[path];
     var isAuthed = JG.Auth && typeof JG.Auth.isAuthenticated === 'function' ? JG.Auth.isAuthenticated() : false;
 
@@ -58,11 +74,11 @@
     }
 
     if (JG.EventBus) {
-      JG.EventBus.emit('route:changed', { path: path, route: route });
+      JG.EventBus.emit('route:changed', { path: path, query: parsed.query, route: route });
     }
 
     if (typeof route.handler === 'function') {
-      route.handler({ path: path, outlet: outletEl });
+      route.handler({ path: path, query: parsed.query, outlet: outletEl });
     }
   }
 
@@ -77,6 +93,10 @@
       resolve();
     },
 
+    setOutlet: function (containerEl) {
+      outletEl = containerEl;
+    },
+
     register: function (path, config) {
       routes[path] = config || {};
     },
@@ -85,7 +105,13 @@
       window.location.hash = '#' + path;
     },
 
-    getCurrentPath: parseHash,
+    getCurrentPath: function () {
+      return parseHash().path;
+    },
+
+    getQuery: function () {
+      return parseHash().query;
+    },
 
     refresh: resolve
   };
