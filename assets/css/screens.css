@@ -4,7 +4,7 @@
   font-weight: 700;
   color: var(--color-deep-blue);
   line-height: 42px;
-  margin: 6px 0;
+  margin: 8px 0 4px;
 }
 
 .stat-value.is-success { color: var(--color-success); }
@@ -12,10 +12,12 @@
 .stat-label {
   font-size: var(--font-size-label-md);
   font-weight: 600;
+  line-height: 20px;
   color: var(--color-on-surface-variant);
 }
 .stat-meta {
   font-size: var(--font-size-body-sm);
+  line-height: 20px;
   color: var(--color-on-surface-variant);
 }
 

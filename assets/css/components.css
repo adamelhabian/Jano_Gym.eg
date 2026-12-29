@@ -9,7 +9,7 @@
 }
 
 .card-compact {
-  padding: var(--space-md);
+  padding: 20px var(--space-lg);
 }
 
 .card-title {
@@ -116,6 +116,7 @@
 .form-select:focus,
 .form-textarea:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(23, 73, 184, 0.14);
 }
 
 .form-error {
@@ -232,6 +233,11 @@
   color: var(--color-on-surface-variant);
   font-size: var(--font-size-label-md);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  transition: background-color 120ms ease-out;
 }
 
 .table tbody tr:last-child td {
