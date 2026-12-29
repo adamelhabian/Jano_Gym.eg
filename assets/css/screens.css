@@ -1,0 +1,214 @@
+/* Jano Gym — Additional Lightweight Styles for Application Screens */
+.stat-value {
+  font-size: var(--font-size-display-lg);
+  font-weight: 700;
+  color: var(--color-deep-blue);
+  line-height: 1.25;
+  margin: 6px 0;
+}
+
+.stat-value.is-success { color: var(--color-success); }
+.stat-value.is-error { color: var(--color-error); }
+.stat-label {
+  font-size: var(--font-size-label-md);
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+.stat-meta {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-outline);
+  margin-bottom: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 10px 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--color-on-surface-variant);
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+
+.tab-btn.is-active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.filter-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pill-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-default);
+  border: 1px solid var(--color-outline-variant);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-label-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn.is-active {
+  background-color: var(--color-primary-container);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.choice-card {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface);
+  cursor: pointer;
+  text-align: right;
+}
+
+.choice-card.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-container);
+}
+
+.choice-card-title {
+  font-weight: 700;
+  color: var(--color-on-surface);
+  display: block;
+}
+
+.choice-card-sub {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-on-surface-variant);
+  display: block;
+  margin-top: 2px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--color-primary);
+}
+
+.progress-fill.is-error {
+  background-color: var(--color-error);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.list-row:last-child {
+  border-bottom: 0;
+}
+
+.list-row.is-clickable {
+  cursor: pointer;
+}
+
+.list-row.is-clickable:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.actions-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.kv-label {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.kv-value {
+  font-size: var(--font-size-title-md);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin-top: 2px;
+}
+
+.login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background-color: var(--color-surface-page);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+}
+
+.login-brand {
+  text-align: center;
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.login-brand img {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-default);
+  border: 1px solid var(--color-outline);
+  margin: 0 auto 12px;
+  object-fit: cover;
+}
+
+.table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+.table tbody tr.is-clickable:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+  color: var(--color-on-surface-variant);
+}
