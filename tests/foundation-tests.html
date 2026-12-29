@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Jano Gym — Foundation Tests</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #F6F8FC; color: #181B27; padding: 24px; }
+    .pass { color: #15803D; font-weight: bold; }
+    .fail { color: #BA1A1A; font-weight: bold; }
+    ul { list-style: none; padding: 0; }
+    li { background: #fff; border: 1px solid #E5EAF2; padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>اختبارات الأساس البرمجي — Jano Gym</h1>
+  <p id="summary"></p>
+  <ul id="results"></ul>
+
+  <script src="../core/config.js"></script>
+  <script src="../core/event-bus.js"></script>
+  <script src="../core/storage.js"></script>
+  <script src="../core/http.js"></script>
+  <script src="../core/section.js"></script>
+  <script src="../core/permissions.js"></script>
+  <script src="../core/auth.js"></script>
+  <script src="../core/router.js"></script>
+  <script src="../shared/utils/dom.js"></script>
+  <script src="../shared/utils/format.js"></script>
+  <script src="../shared/validators/validator.js"></script>
+
+  <script>
+    (function (window) {
+      'use strict';
+      var JG = window.JanoGym;
+      var results = document.getElementById('results');
+      var passed = 0;
+      var failed = 0;
+
+      function assert(name, condition) {
+        var li = document.createElement('li');
+        if (condition) {
+          passed++;
+          li.innerHTML = '<span class="pass">PASS</span> — ' + JG.Dom.escapeHtml(name);
+        } else {
+          failed++;
+          li.innerHTML = '<span class="fail">FAIL</span> — ' + JG.Dom.escapeHtml(name);
+        }
+        results.appendChild(li);
+      }
+
+      // Config
+      assert('Config defaults to men section', JG.Config.DEFAULT_SECTION === 'men');
+
+      // EventBus
+      var received = null;
+      function onPing(data) { received = data; }
+      JG.EventBus.on('test:ping', onPing);
+      JG.EventBus.emit('test:ping', 42);
+      JG.EventBus.off('test:ping', onPing);
+      assert('EventBus delivers payloads', received === 42);
+
+      // Storage
+      JG.Storage.set('__unit_test', { ok: true });
+      var stored = JG.Storage.get('__unit_test', null);
+      JG.Storage.remove('__unit_test');
+      assert('Storage serializes and retrieves objects', Boolean(stored && stored.ok === true));
+
+      // Section isolation
+      JG.Section.init();
+      assert('Section defaults to active men section', JG.Section.getCurrentId() === 'men');
+      assert('Section rejects inactive women section', JG.Section.setSection('women') === false);
+
+      // Dynamic RBAC
+      var receptionist = {
+        id: 2,
+        role: 'reception',
+        permissionOverrides: { allow: ['accounts.view'], deny: ['trainees.create'] }
+      };
+      assert('RBAC grants role permission', JG.Permissions.can(receptionist, 'attendance.create') === true);
+      assert('RBAC applies allow override', JG.Permissions.can(receptionist, 'accounts.view') === true);
+      assert('RBAC applies deny override', JG.Permissions.can(receptionist, 'trainees.create') === false);
+      assert('RBAC owner has wildcard access', JG.Permissions.can({ id: 1, role: 'owner' }, 'settings.edit') === true);
+
+      // Auth session
+      JG.Auth.setSession({ id: 1, username: 'janogym', role: 'owner', sectionId: 'men' });
+      assert('Auth stores session user', JG.Auth.isAuthenticated() === true && JG.Auth.getUser().username === 'janogym');
+      JG.Auth.logout();
+      assert('Auth clears session on logout', JG.Auth.isAuthenticated() === false);
+
+      // Formatters & Validators
+      assert('Format.currency appends Egyptian pound', JG.Format.currency(1500) === '1,500 ج.م');
+      assert('Dom.escapeHtml escapes HTML tags', JG.Dom.escapeHtml('<b>x</b>') === '&lt;b&gt;x&lt;/b&gt;');
+      var v = JG.Validator.validate({ name: [JG.Validator.required], amount: [JG.Validator.positiveNumber] }, { name: '', amount: -5 });
+      assert('Validator catches invalid fields', v.valid === false && Boolean(v.errors.name) && Boolean(v.errors.amount));
+
+      document.getElementById('summary').textContent = 'النتيجة: ' + passed + ' ناجح / ' + failed + ' فاشل';
+    })(window);
+  </script>
+</body>
+</html>
