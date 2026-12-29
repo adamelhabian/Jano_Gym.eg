@@ -1,24 +1,62 @@
-# Jano Gym — Frontend Foundation
+# Jano Gym Management System
 
-Modular monolith frontend foundation built with **Vanilla JavaScript (ES5)**, **HTML5**, and **CSS3** — zero build tools, zero external CDNs, and optimized for legacy hardware (Dell OptiPlex 745, Core 2 Duo E6600, 2 GB RAM, Windows 7 Ultimate 32-bit, HDD).
+A lightweight gym management system built to solve real operational and financial problems in a local gym.
 
-## Project Structure
+## The Problem
 
-- `index.html` — Single-page RTL Arabic entry point and foundation bootstrap.
-- `assets/css/` — `tokens.css` (from Stitch `DESIGN.md`), `fonts.css` (self-hosted Cairo), `reset.css`, `layout.css`, `components.css`.
-- `assets/fonts/` — Self-hosted Cairo font files placeholder (no CDN).
-- `assets/images/` — Self-hosted Jano Gym brand logo placeholder (`janogym-d6aa08.jpg`).
-- `core/` — `config.js`, `event-bus.js`, `storage.js`, `http.js` (XHR), `section.js` (`men` active, `women` prepared), `permissions.js` (dynamic RBAC with roles & user allow/deny overrides), `auth.js`, `router.js`.
-- `shared/` — `utils/` (`dom.js`, `format.js`), `validators/` (`validator.js`), `components/` (`icons.js`, `toast.js`, `modal.js`), `layouts/` (`app-shell.js`).
-- `modules/` — Feature-based MVC directories (`views/`, `controllers/`, `services/`, `models/`) for:
-  - `dashboard`, `trainees`, `subscriptions`, `attendance`, `accounts`, `quick-services`, `users`, `settings`.
-- `tests/foundation-tests.html` — Zero-dependency browser test runner.
+The gym was facing several challenges with daily operations, including:
 
-## Stitch Design Source
+- Difficulty tracking income and expenses accurately.
+- Poor visibility into daily financial performance.
+- Manual attendance tracking and recording.
+- Difficulty monitoring trainee subscriptions and payments.
+- Financial losses caused by missed payments and poor record management.
 
-- Project ID: `projects/15863166928494932537` ("Jano Gym")
-- Source of truth for colors, typography, spacing, and upcoming page implementations.
+I noticed these problems and proposed building a system to help the gym manage its operations more efficiently.
 
-## Running Tests
+## The Solution
 
-Open `tests/foundation-tests.html` directly in any browser (no server or build step required).
+I developed **Jano Gym**, a system that helps the gym organize and monitor its daily operations through:
+
+- **Financial Management:** Track income, expenses, debts, and financial performance.
+- **Attendance Management:** Record and monitor trainee attendance.
+- **Trainee Management:** Manage trainee profiles and subscription details.
+- **Subscription Tracking:** Monitor subscription periods, remaining sessions, and renewals.
+- **Quick Services:** Record additional services and their payments.
+- **Backup & Restore:** Protect business data with local database backups.
+
+The system was successfully put into use to support the gym's daily operations.
+
+## Technical Challenge
+
+One of the biggest challenges was the limited hardware available at the gym. The system had to run reliably on an old, low-spec Windows PC with only 2 GB of RAM.
+
+To overcome this, I chose a lightweight architecture:
+
+- Vanilla JavaScript, HTML5, and CSS3 for the frontend.
+- Native PHP 7.4 for the backend.
+- SQLite for local database storage.
+- A local PHP server instead of requiring cloud hosting or external services.
+
+This approach kept the system lightweight, reduced infrastructure requirements, and allowed it to operate locally.
+
+## Tech Stack
+
+- HTML5
+- CSS3
+- JavaScript (Vanilla)
+- PHP 7.4
+- SQLite
+- Git & GitHub
+
+## Key Highlights
+
+- Built around real business needs.
+- Designed for low-resource hardware.
+- Local-first operation without cloud hosting.
+- Separate management for men's and women's sections.
+- Focused on simplicity, reliability, and accurate financial records.
+
+---
+
+**Jano Gym** — Turning real operational problems into a practical software solution.
