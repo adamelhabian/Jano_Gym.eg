@@ -188,11 +188,15 @@
     getSubscriptionStatus: function (sub, refDate) {
       var today = refDate || todayStr();
       var remaining = Number(sub.totalSessions) - Number(sub.usedSessions);
-      if (remaining <= 0) {
+      var isExpired = sub.endDate < today;
+      if (isExpired && remaining <= 0) {
         return 'expired_empty';
       }
-      if (sub.endDate < today) {
+      if (isExpired && remaining > 0) {
         return 'expired_sessions';
+      }
+      if (!isExpired && remaining <= 0) {
+        return 'active_empty';
       }
       return 'active';
     },

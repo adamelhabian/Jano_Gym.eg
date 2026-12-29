@@ -29,6 +29,7 @@
   <script src="../modules/trainees/services/trainees-service.js"></script>
   <script src="../modules/subscriptions/services/subscriptions-service.js"></script>
   <script src="../modules/attendance/services/attendance-service.js"></script>
+  <script src="../modules/attendance/views/attendance-view.js"></script>
   <script src="../modules/quick-services/services/quick-service.js"></script>
   <script src="../modules/accounts/services/accounts-service.js"></script>
 
@@ -74,25 +75,55 @@
       assert('Migration succeeds with isMigrated=true', mig.ok && mig.subscription.isMigrated === true);
       assert('Migration creates zero payment and zero attendance', JG.DB.listBySection('payments').length === payCountBefore && JG.DB.listBySection('attendance').length === attCountBefore);
 
-      // 4. Attendance expired_empty blocks BOTH normal check-in and captain override
+      // 4. Attendance — ALL 4 subscription states (buttons + actual effects)
+      // State 1: Active + Sessions Remaining (trainee 1) -> ONLY "تسجيل حضور", NO renew button
+      var dActive = JG.Modules.Attendance.Service.getTraineeDetail(1);
+      var htmlActive = JG.Modules.Attendance.View.renderTraineeCard(dActive);
+      assert('State 1 (active) shows check-in ONLY and NO renew/override button', dActive.status === 'active' && htmlActive.indexOf('data-checkin="1"') !== -1 && htmlActive.indexOf('/subscriptions/renew') === -1 && htmlActive.indexOf('data-override=') === -1);
+
+      // State 2: Active + No Sessions Remaining -> ONLY "تجديد الاشتراك", NO check-in/override
+      var activeEmptySub = { id: 99, sectionId: 'men', traineeId: 99, planKey: 'day_by_day', planName: 'يوم ويوم', packageKey: 'full', packageName: 'شهر كامل', totalSessions: 12, usedSessions: 12, totalPrice: 300, paidAmount: 300, remainingDebt: 0, cancelledDebt: 0, startDate: JG.DB.today(), endDate: JG.DB.addDays(JG.DB.today(), 30), isMigrated: false, createdAt: JG.DB.today() };
+      var dbState = JG.DB.getState();
+      dbState.trainees.push({ id: 99, sectionId: 'men', fullName: 'متدرب نشط بدون حصص', phone: '', notes: '', createdAt: JG.DB.today() });
+      dbState.subscriptions.push(activeEmptySub);
+      JG.DB.save();
+      var dActiveEmpty = JG.Modules.Attendance.Service.getTraineeDetail(99);
+      var htmlActiveEmpty = JG.Modules.Attendance.View.renderTraineeCard(dActiveEmpty);
+      assert('State 2 (active_empty) shows renew ONLY and blocks check-in/override', dActiveEmpty.status === 'active_empty' && htmlActiveEmpty.indexOf('/subscriptions/renew?traineeId=99') !== -1 && htmlActiveEmpty.indexOf('data-checkin=') === -1 && htmlActiveEmpty.indexOf('data-override=') === -1 && JG.Modules.Attendance.Service.checkIn(99, false).ok === false && JG.Modules.Attendance.Service.checkIn(99, true).ok === false);
+
+      // State 3: Expired + Sessions Remaining (trainee 2) -> "سماح من الكابتن" + "تجديد الاشتراك"
+      var dExpSess = JG.Modules.Attendance.Service.getTraineeDetail(2);
+      var htmlExpSess = JG.Modules.Attendance.View.renderTraineeCard(dExpSess);
+      assert('State 3 (expired_sessions) shows captain override and renew', dExpSess.status === 'expired_sessions' && htmlExpSess.indexOf('data-override="2"') !== -1 && htmlExpSess.indexOf('/subscriptions/renew?traineeId=2') !== -1 && htmlExpSess.indexOf('data-checkin=') === -1);
+
+      // State 4: Expired + No Sessions Remaining (trainee 3) -> ONLY "تجديد الاشتراك", blocks check-in/override
+      var dExpEmpty = JG.Modules.Attendance.Service.getTraineeDetail(3);
+      var htmlExpEmpty = JG.Modules.Attendance.View.renderTraineeCard(dExpEmpty);
       var expEmptyNormal = JG.Modules.Attendance.Service.checkIn(3, false);
       var expEmptyOverride = JG.Modules.Attendance.Service.checkIn(3, true);
-      assert('Expired with 0 sessions blocks normal and captain override check-in', expEmptyNormal.ok === false && expEmptyOverride.ok === false);
+      assert('State 4 (expired_empty) shows renew ONLY and blocks normal and override check-in', dExpEmpty.status === 'expired_empty' && htmlExpEmpty.indexOf('/subscriptions/renew?traineeId=3') !== -1 && htmlExpEmpty.indexOf('data-override=') === -1 && expEmptyNormal.ok === false && expEmptyOverride.ok === false);
 
-      // 5. Renewal preserves history
+      // 5. Renewal preserves history, does NOT record attendance, does NOT deduct old sessions
       var subsBeforeRenew = JG.DB.listBySection('subscriptions').length;
+      var attBeforeRenew = JG.DB.listBySection('attendance').length;
+      var oldUsedBeforeRenew = JG.DB.getLatestSubscription(3).usedSessions;
+      var oldSubId = JG.DB.getLatestSubscription(3).id;
       var ren = JG.Modules.Subscriptions.Service.renew({ traineeId: 3, planKey: 'day_by_day', packageKey: 'full', paidAmount: 200 });
-      assert('Renewal creates a new independent subscription', ren.ok && JG.DB.listBySection('subscriptions').length === subsBeforeRenew + 1);
+      var oldSubAfter = JG.DB.listBySection('subscriptions').filter(function (s) { return s.id === oldSubId; })[0];
+      assert('Renewal creates independent subscription without recording attendance or deducting old sessions', ren.ok && JG.DB.listBySection('subscriptions').length === subsBeforeRenew + 1 && JG.DB.listBySection('attendance').length === attBeforeRenew && oldSubAfter.usedSessions === oldUsedBeforeRenew);
 
-      // 6. Attendance active & expired_sessions states
+      // 6. Active check-in deducts 1 session & Expired with sessions captain override logs override type & keeps endDate
       var activeCheck = JG.Modules.Attendance.Service.checkIn(1, false);
       assert('Active check-in deducts 1 session', activeCheck.ok && activeCheck.remainingAfter === 4);
 
       var expNoOv = JG.Modules.Attendance.Service.checkIn(2, false);
       assert('Expired with sessions blocks normal check-in', expNoOv.ok === false);
       var expEndBefore = JG.DB.getLatestSubscription(2).endDate;
+      var attBeforeOv = JG.DB.listBySection('attendance').length;
       var expWithOv = JG.Modules.Attendance.Service.checkIn(2, true);
-      assert('Expired with sessions allows captain override and keeps endDate', expWithOv.ok && JG.DB.getLatestSubscription(2).endDate === expEndBefore);
+      var attListAfterOv = JG.DB.listBySection('attendance');
+      var lastAttOv = attListAfterOv[attListAfterOv.length - 1];
+      assert('Captain override records 1 override attendance, deducts 1 session, and keeps original endDate', expWithOv.ok && attListAfterOv.length === attBeforeOv + 1 && lastAttOv.type === 'captain_override' && JG.DB.getLatestSubscription(2).endDate === expEndBefore);
 
       // 7. Quick services (single_session trainee name is OPTIONAL; amount > 0 required)
       var qsPayBefore = JG.DB.listBySection('payments').length;

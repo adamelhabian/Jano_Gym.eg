@@ -23,8 +23,11 @@
         notice = '<div class="alert alert-warning"><span>تنبيه: لسه فيه مبلغ متبقي على المتدرب: <strong>' + JG.Format.currency(detail.totalDebt) + '</strong></span></div>';
       }
       actions =
-        '<button type="button" class="btn btn-primary" data-checkin="' + detail.trainee.id + '">تسجيل حضور</button>' +
-        '<a href="#/subscriptions/renew?traineeId=' + detail.trainee.id + '" class="btn btn-secondary">تجديد الاشتراك</a>';
+        '<button type="button" class="btn btn-primary" data-checkin="' + detail.trainee.id + '">تسجيل حضور</button>';
+    } else if (status === 'active_empty') {
+      badge = '<span class="badge badge-warning">اشتراك ساري • 0 حصة</span>';
+      notice = '<div class="alert alert-warning"><span>تم استهلاك جميع حصص الاشتراك بالكامل — لا يمكن تسجيل حضور ويلزم تجديد الاشتراك.</span></div>';
+      actions = '<a href="#/subscriptions/renew?traineeId=' + detail.trainee.id + '" class="btn btn-primary">تجديد الاشتراك</a>';
     } else if (status === 'expired_sessions') {
       badge = '<span class="badge badge-warning">اشتراك منتهي • حصص متبقية</span>';
       notice = '<div class="alert alert-warning"><span>انتهت مدة الاشتراك بتاريخ ' + esc(sub.endDate) + ' — ولسه فيه <strong>' + detail.remainingSessions + ' حصص متبقية</strong>.</span></div>';
@@ -60,6 +63,7 @@
   }
 
   JG.Modules.Attendance.View = {
+    renderTraineeCard: renderTraineeCard,
     render: function (outlet, query, matches, selectedDetail, banner) {
       var esc = JG.Dom.escapeHtml;
       var bodyHtml = '';
@@ -75,8 +79,8 @@
         bodyHtml = '<div class="card" style="padding:0"><div style="padding:12px 16px;border-bottom:1px solid var(--color-outline);font-weight:600">نتائج مطابقة للاسم (' + matches.length + ' متدرب)</div>';
         for (i = 0; i < matches.length; i++) {
           var m = matches[i];
-          var cls = m.status === 'active' ? 'badge-success' : (m.status === 'expired_sessions' ? 'badge-warning' : 'badge-error');
-          var lbl = m.status === 'active' ? 'ساري' : (m.status === 'expired_sessions' ? 'منتهي • حصص متبقية' : 'منتهي • 0 حصة');
+          var cls = m.status === 'active' ? 'badge-success' : ((m.status === 'expired_sessions' || m.status === 'active_empty') ? 'badge-warning' : 'badge-error');
+          var lbl = m.status === 'active' ? 'ساري' : (m.status === 'active_empty' ? 'ساري • 0 حصة' : (m.status === 'expired_sessions' ? 'منتهي • حصص متبقية' : 'منتهي • 0 حصة'));
           bodyHtml +=
             '<div class="list-row is-clickable" data-select-trainee="' + m.trainee.id + '">' +
               '<div><strong>' + esc(m.trainee.fullName) + '</strong><div class="stat-meta">المتبقي: ' + m.remainingSessions + ' حصة</div></div>' +
