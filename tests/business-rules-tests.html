@@ -94,10 +94,17 @@
       var expWithOv = JG.Modules.Attendance.Service.checkIn(2, true);
       assert('Expired with sessions allows captain override and keeps endDate', expWithOv.ok && JG.DB.getLatestSubscription(2).endDate === expEndBefore);
 
-      // 6. Quick services
-      var qsNoName = JG.Modules.QuickServices.Service.record({ serviceKey: 'single_session', traineeName: '', amount: 50 });
-      assert('Quick service single_session requires trainee name', qsNoName.ok === false);
-      var qsSauna = JG.Modules.QuickServices.Service.record({ serviceKey: 'sauna_steam', traineeName: '', amount: 150 });
+      // 7. Quick services (single_session trainee name is OPTIONAL; amount > 0 required)
+      var qsPayBefore = JG.DB.listBySection('payments').length;
+      var qsSubBefore = JG.DB.listBySection('subscriptions').length;
+      var qsAttBefore = JG.DB.listBySection('attendance').length;
+      var qsNoName = JG.Modules.QuickServices.Service.record({ serviceKey: 'single_session', traineeName: '', amount: 50, date: JG.DB.today() });
+      assert('Quick service single_session allows empty trainee name and records income only', qsNoName.ok === true && JG.DB.listBySection('payments').length === qsPayBefore + 1 && JG.DB.listBySection('subscriptions').length === qsSubBefore && JG.DB.listBySection('attendance').length === qsAttBefore);
+      var qsWithName = JG.Modules.QuickServices.Service.record({ serviceKey: 'single_session', traineeName: 'زائر يومي', amount: 50, date: JG.DB.today() });
+      assert('Quick service single_session saves trainee name when provided', qsWithName.ok === true && qsWithName.sale.traineeName === 'زائر يومي');
+      var qsBadAmount = JG.Modules.QuickServices.Service.record({ serviceKey: 'single_session', traineeName: '', amount: 0, date: JG.DB.today() });
+      assert('Quick service single_session rejects non-positive amount', qsBadAmount.ok === false);
+      var qsSauna = JG.Modules.QuickServices.Service.record({ serviceKey: 'sauna_steam', traineeName: '', amount: 150, date: JG.DB.today() });
       assert('Quick service sauna_steam allows empty name', qsSauna.ok === true);
 
       // 7. Debt cancellation audit-safe (no income/expense added)

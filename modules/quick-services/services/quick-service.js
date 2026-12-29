@@ -6,7 +6,7 @@
   JG.Modules.QuickServices = JG.Modules.QuickServices || {};
 
   var SERVICE_META = {
-    single_session: { key: 'single_session', label: 'حصة منفردة', sub: 'تتطلب إدخال اسم المتدرب', requiresName: true, settingKey: 'single_session_price' },
+    single_session: { key: 'single_session', label: 'حصة منفردة', sub: 'بدون اشتراط اسم متدرب', requiresName: false, settingKey: 'single_session_price' },
     sauna_steam: { key: 'sauna_steam', label: 'ساونا وبخار', sub: 'بدون اشتراط اسم متدرب', requiresName: false, settingKey: 'sauna_steam_price' },
     jacuzzi: { key: 'jacuzzi', label: 'جاكوزي', sub: 'بدون اشتراط اسم متدرب', requiresName: false, settingKey: 'jacuzzi_price' }
   };
@@ -27,10 +27,10 @@
       }
       var name = String(payload.traineeName || '').replace(/^\s+|\s+$/g, '');
       var amount = Number(payload.amount);
-      var date = payload.date || JG.DB.today();
+      var date = String(payload.date || JG.DB.today()).replace(/^\s+|\s+$/g, '');
 
-      if (meta.requiresName && !name) {
-        return { ok: false, error: 'اسم المتدرب مطلوب للحصة المنفردة.' };
+      if (!date) {
+        return { ok: false, error: 'التاريخ مطلوب.' };
       }
       if (isNaN(amount) || amount <= 0) {
         return { ok: false, error: 'أدخل مبلغاً صحيحاً أكبر من صفر.' };
