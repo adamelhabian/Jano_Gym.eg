@@ -217,43 +217,7 @@
     },
 
     recordPayment: function (traineeId, subscriptionId, amount, notes) {
-      var val = Number(amount);
-      if (isNaN(val) || val <= 0) {
-        return { ok: false, error: 'أدخل مبلغاً صحيحاً أكبر من صفر.' };
-      }
-      var db = JG.DB.getState();
-      var sub = null;
-      var i;
-      for (i = 0; i < db.subscriptions.length; i++) {
-        if (Number(db.subscriptions[i].id) === Number(subscriptionId) && Number(db.subscriptions[i].traineeId) === Number(traineeId)) {
-          sub = db.subscriptions[i];
-          break;
-        }
-      }
-      if (!sub) {
-        return { ok: false, error: 'الاشتراك غير موجود.' };
-      }
-      if (val > sub.remainingDebt) {
-        return { ok: false, error: 'المبلغ المدفوع أكبر من المتبقي على هذا الاشتراك (' + JG.Format.currency(sub.remainingDebt) + ').' };
-      }
-
-      sub.paidAmount = Math.round((Number(sub.paidAmount) + val) * 100) / 100;
-      sub.remainingDebt = Math.round((Number(sub.remainingDebt) - val) * 100) / 100;
-
-      db.payments.push({
-        id: JG.DB.nextId('payment'),
-        sectionId: JG.DB.sectionId(),
-        traineeId: Number(traineeId),
-        subscriptionId: sub.id,
-        description: 'سداد متبقي اشتراك ' + sub.planName,
-        amount: val,
-        paidAt: JG.DB.today(),
-        source: 'payment',
-        notes: String(notes || '')
-      });
-
-      JG.DB.save();
-      return { ok: true };
+      return JG.DB.collectDebt(traineeId, subscriptionId, amount, notes);
     }
   };
 })(window);
