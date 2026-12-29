@@ -14,42 +14,44 @@
   border-left: 1px solid var(--color-outline);
   display: flex;
   flex-direction: column;
-  padding: var(--space-lg) var(--space-md);
+  padding: 0;
   z-index: 20;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 var(--space-sm) var(--space-lg);
+  gap: var(--space-md);
+  padding: var(--space-lg);
   border-bottom: 1px solid var(--color-outline);
-  margin-bottom: var(--space-md);
 }
 
 .sidebar-brand-logo {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-default);
+  border: 1px solid var(--color-outline);
   object-fit: cover;
   flex-shrink: 0;
 }
 
 .sidebar-brand-title {
-  font-size: var(--font-size-headline-sm);
+  font-size: var(--font-size-headline-md);
   font-weight: 700;
   color: var(--color-deep-blue);
   line-height: 1.25;
 }
 
 .sidebar-brand-sub {
-  font-size: var(--font-size-label-sm);
+  font-size: var(--font-size-body-sm);
   color: var(--color-on-surface-variant);
+  margin-top: 2px;
 }
 
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
+  padding: var(--space-md);
 }
 
 .sidebar-nav-item {
@@ -59,6 +61,7 @@
   padding: 12px var(--space-md);
   margin-bottom: 4px;
   border-radius: var(--radius-default);
+  border-right: 4px solid transparent;
   font-size: var(--font-size-label-lg);
   font-weight: 600;
   color: var(--color-on-surface-variant);
@@ -66,7 +69,7 @@
 }
 
 .sidebar-nav-item:hover {
-  background-color: var(--color-surface-container);
+  background-color: var(--color-surface-container-low);
   color: var(--color-on-surface);
 }
 
@@ -74,12 +77,12 @@
   background-color: var(--color-primary-container);
   color: var(--color-on-primary-container);
   border-right: 4px solid var(--color-primary);
+  font-size: var(--font-size-title-md);
 }
 
 .sidebar-footer {
   border-top: 1px solid var(--color-outline);
-  padding-top: var(--space-md);
-  margin-top: var(--space-md);
+  padding: var(--space-lg);
 }
 
 .app-main {
@@ -106,7 +109,7 @@
   font-size: var(--font-size-headline-lg);
   font-weight: 700;
   color: var(--color-on-surface);
-  line-height: 1.35;
+  line-height: 36px;
 }
 
 .page-subtitle {
