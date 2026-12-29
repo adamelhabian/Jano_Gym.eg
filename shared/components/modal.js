@@ -56,14 +56,25 @@
         }
       }
 
+      var submitting = false;
       if (JG.Dom) {
         JG.Dom.on(closeBtn, 'click', handleCancel);
         JG.Dom.on(cancelBtn, 'click', handleCancel);
         JG.Dom.on(confirmBtn, 'click', function () {
-          closeModal();
-          if (typeof opts.onConfirm === 'function') {
-            opts.onConfirm();
+          if (submitting) {
+            return;
           }
+          submitting = true;
+          confirmBtn.disabled = true;
+          if (typeof opts.onConfirm === 'function') {
+            var res = opts.onConfirm();
+            if (res === false) {
+              submitting = false;
+              confirmBtn.disabled = false;
+              return;
+            }
+          }
+          closeModal();
         });
       }
 
