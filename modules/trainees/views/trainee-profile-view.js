@@ -73,10 +73,15 @@
           '<div class="actions-row">' +
             '<a href="#/trainees" class="btn btn-secondary">العودة لقائمة المتدربين</a>' +
             '<a href="#/subscriptions/renew?traineeId=' + tr.id + '" class="btn btn-primary">تجديد الاشتراك</a>' +
-            (profile.totalDebt > 0 ? '<button type="button" id="btn-add-payment" class="btn btn-success">تسجيل دفعة</button>' : '') +
+            (profile.totalDebt > 0 ? '<button type="button" id="btn-collect-debt" class="btn btn-success">تحصيل مديونية</button>' : '') +
             '<button type="button" id="btn-edit-trainee" class="btn btn-secondary">تعديل البيانات</button>' +
           '</div>' +
         '</div>' +
+
+        (profile.totalDebt > 0 ?
+          '<div class="alert alert-warning section-gap">' +
+            '<span>توجد مديونية قائمة على المتدرب بإجمالي: <strong class="tabular-nums">' + JG.Format.currency(profile.totalDebt) + '</strong></span>' +
+          '</div>' : '') +
 
         '<div class="grid-2 section-gap">' +
           '<div class="card">' +

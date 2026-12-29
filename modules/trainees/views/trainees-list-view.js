@@ -6,7 +6,7 @@
   JG.Modules.Trainees = JG.Modules.Trainees || {};
 
   JG.Modules.Trainees.ListView = {
-    render: function (outlet, rows) {
+    render: function (outlet, rows, searchQuery) {
       var esc = JG.Dom.escapeHtml;
       var body = '';
       var i;
@@ -16,7 +16,7 @@
       var badgeLbl;
 
       if (!rows.length) {
-        body = '<tr><td colspan="7" class="empty-state">لا يوجد متدربون مسجلون حالياً.</td></tr>';
+        body = '<tr><td colspan="7" class="empty-state">' + (searchQuery ? 'لا توجد نتائج مطابقة للاسم.' : 'لا يوجد متدربون مسجلون حالياً.') + '</td></tr>';
       } else {
         for (i = 0; i < rows.length; i++) {
           r = rows[i];
@@ -43,6 +43,12 @@
             '<p class="page-subtitle">تابع بيانات المتدربين واشتراكاتهم بسهولة. اضغط على أي متدرب لعرض ملفه الكامل.</p>' +
           '</div>' +
           '<a href="#/trainees/new" class="btn btn-primary">تسجيل متدرب جديد</a>' +
+        '</div>' +
+        '<div class="card card-compact section-gap">' +
+          '<div class="actions-row">' +
+            '<input id="tr-search" type="text" class="form-input" style="flex:1;min-width:220px" placeholder="ابحث عن متدرب بالاسم..." value="' + esc(searchQuery || '') + '">' +
+            '<button type="button" id="tr-clear" class="btn btn-secondary">مسح البحث</button>' +
+          '</div>' +
         '</div>' +
         '<div class="table-wrap">' +
           '<table class="table">' +

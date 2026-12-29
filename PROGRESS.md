@@ -23,11 +23,14 @@
 
 ## Verified Test Results (Executed via Node `vm` Harness)
 - `tests/foundation-tests.html`: **14 passed / 0 failed**
-- `tests/business-rules-tests.html`: **20 passed / 0 failed**
+- `tests/business-rules-tests.html`: **27 passed / 0 failed**
 - `node --check` on all `.js` files: **0 syntax errors**
 - Static audit: **0 missing assets**, **0 unregistered routes**, **0 ES6/modern API leaks**, **0 external URLs**.
 
 ## Recent Updates
+- Implemented Trainees debt collection workflow (`تحصيل مديونية`) strictly inside the **Trainees** module — Attendance remains completely untouched (`dc9130f`, `a50e451`).
+- Added section-isolated `JG.DB.collectDebt` and `JG.DB.getTraineeDebtSubscriptions` helpers (reused by Trainees service), duplicate-submission guard in `JG.Modal`, name search in the Trainees list view, and a live-preview debt collection modal on Trainee Profile.
+- Added 7 business-rule tests covering zero/negative/excessive rejection, partial & full multiple collections, income/net/expense invariants, no automatic attendance/renewal, settled-debt duplicate prevention, and Men/Women section isolation.
 - Fixed Attendance subscription state logic to enforce all 4 exact states (`active`, `active_empty`, `expired_sessions`, `expired_empty`) — removing the renew button from `active`, keeping captain override strictly to `expired_sessions`, and verifying all button/session/expiry/renewal effects in tests (`0f8348c`).
 - Refined Dashboard visual appearance to match Stitch (`#EFF0FF` primary stat card, `#EFF3FA` secondary stat cards, `#102E70` Deep Blue titles, inline SVG icons on stat & quick-action cards, soft date pill) while preserving the single-row `grid-4` layout (`8941d10`).
 - Changed displayed currency label from `ج.م` to `جنيه` across config, formatter, views, and tests (`c06dbd7`).

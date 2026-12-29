@@ -239,6 +239,75 @@
         }
       }
       return last ? last.attendedAt : '—';
+    },
+
+    getTraineeDebtSubscriptions: function (traineeId) {
+      var subs = JG.DB.listBySection('subscriptions');
+      var out = [];
+      var i;
+      for (i = 0; i < subs.length; i++) {
+        if (Number(subs[i].traineeId) === Number(traineeId) && Number(subs[i].remainingDebt) > 0) {
+          out.push(subs[i]);
+        }
+      }
+      return out;
+    },
+
+    // Single source of truth for section-isolated debt collection (reused by Trainees & Attendance)
+    collectDebt: function (traineeId, subscriptionId, amount, notes) {
+      var val = Math.round(Number(amount) * 100) / 100;
+      if (isNaN(val) || val <= 0) {
+        return { ok: false, error: 'أدخل مبلغاً صحيحاً أكبر من صفر.' };
+      }
+      var db = JG.DB.getState();
+      var sec = secId();
+      var trainee = null;
+      var sub = null;
+      var i;
+
+      for (i = 0; i < db.trainees.length; i++) {
+        if (Number(db.trainees[i].id) === Number(traineeId) && db.trainees[i].sectionId === sec) {
+          trainee = db.trainees[i];
+          break;
+        }
+      }
+      if (!trainee) {
+        return { ok: false, error: 'المتدرب غير موجود في هذا القسم.' };
+      }
+
+      for (i = 0; i < db.subscriptions.length; i++) {
+        if (Number(db.subscriptions[i].id) === Number(subscriptionId) && Number(db.subscriptions[i].traineeId) === Number(traineeId) && db.subscriptions[i].sectionId === sec) {
+          sub = db.subscriptions[i];
+          break;
+        }
+      }
+      if (!sub) {
+        return { ok: false, error: 'الاشتراك غير موجود في هذا القسم.' };
+      }
+      if (Number(sub.remainingDebt) <= 0) {
+        return { ok: false, error: 'لا توجد مديونية قائمة على هذا الاشتراك.' };
+      }
+      if (val > Number(sub.remainingDebt)) {
+        return { ok: false, error: 'المبلغ المدفوع أكبر من المتبقي على هذا الاشتراك (' + JG.Format.currency(sub.remainingDebt) + ').' };
+      }
+
+      sub.paidAmount = Math.round((Number(sub.paidAmount) + val) * 100) / 100;
+      sub.remainingDebt = Math.round((Number(sub.remainingDebt) - val) * 100) / 100;
+
+      var payment = {
+        id: JG.DB.nextId('payment'),
+        sectionId: sec,
+        traineeId: Number(traineeId),
+        subscriptionId: sub.id,
+        description: 'تحصيل مديونية — ' + trainee.fullName + ' (اشتراك ' + sub.planName + ')',
+        amount: val,
+        paidAt: todayStr(),
+        source: 'debt_collection',
+        notes: String(notes || '')
+      };
+      db.payments.push(payment);
+      save();
+      return { ok: true, payment: payment, remainingDebt: sub.remainingDebt, subscription: sub };
     }
   };
 })(window);
