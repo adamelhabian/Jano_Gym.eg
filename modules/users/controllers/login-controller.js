@@ -25,14 +25,22 @@
         if (e && e.preventDefault) {
           e.preventDefault();
         }
-        var user = JG.Modules.Users.Service.authenticate(userInput.value, passInput.value);
-        if (!user) {
-          errorBox.style.display = 'flex';
-          return;
+        var submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
         }
-        errorBox.style.display = 'none';
-        JG.Auth.setSession(user);
-        JG.Router.navigate('/dashboard');
+        JG.Modules.Users.Service.authenticateAsync(userInput.value, passInput.value, function (err, user) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+          }
+          if (err || !user) {
+            errorBox.style.display = 'flex';
+            return;
+          }
+          errorBox.style.display = 'none';
+          JG.Auth.setSession(user);
+          JG.Router.navigate('/dashboard');
+        });
       });
     }
   };

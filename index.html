@@ -80,8 +80,22 @@
       var root = document.getElementById('app');
       var shellMode = null; // 'full' | 'login'
 
+      // Allow activating PHP backend mode via ?mode=php or window.JANOGYM_API_MODE = 'php'
+      // Keeps default API.MODE = 'mock' for offline browser unit tests.
+      if (window.JANOGYM_API_MODE === 'php' || (window.location.search && window.location.search.indexOf('mode=php') !== -1)) {
+        JG.Config.API.MODE = 'php';
+        JG.Config.SECTIONS.women.active = true;
+      }
+
       JG.Section.init();
       JG.Auth.init();
+
+      JG.EventBus.on('auth:unauthorized', function () {
+        if (JG.Auth.isPhpMode()) {
+          JG.Auth.logout();
+          JG.Router.navigate('/login');
+        }
+      });
 
       function ensureShell(showSidebar, path) {
         var desired = showSidebar ? 'full' : 'login';
@@ -169,8 +183,29 @@
         JG.Modules.Settings.Controller.mount(outlet);
       }));
 
-      // Initialize router
-      JG.Router.init(ensureShell(JG.Auth.isAuthenticated(), JG.Router.getCurrentPath()));
+      // Initialize router (in PHP mode, hydrate session from /api/auth/me first)
+      function startRouter() {
+        JG.Router.init(ensureShell(JG.Auth.isAuthenticated(), JG.Router.getCurrentPath()));
+      }
+
+      if (JG.Auth.isPhpMode()) {
+        JG.Http.get('/auth/me', function (err, res) {
+          if (!err && res && res.ok && res.account && res.section) {
+            JG.Auth.setSession({
+              id: res.account.id,
+              username: res.account.username,
+              displayName: res.account.displayName,
+              role: 'owner',
+              sectionId: res.section.slug
+            });
+          } else {
+            JG.Auth.logout();
+          }
+          startRouter();
+        });
+      } else {
+        startRouter();
+      }
     })(window);
   </script>
 </body>

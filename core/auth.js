@@ -6,7 +6,15 @@
   var currentUser = null;
 
   JG.Auth = {
+    isPhpMode: function () {
+      return Boolean(JG.Config && JG.Config.API && JG.Config.API.MODE === 'php');
+    },
+
     init: function () {
+      if (JG.Auth.isPhpMode()) {
+        currentUser = null;
+        return null;
+      }
       if (JG.Storage) {
         currentUser = JG.Storage.get(SESSION_KEY, null);
       }
@@ -34,10 +42,13 @@
         sectionId: user.sectionId || (JG.Section ? JG.Section.getCurrentId() : 'men'),
         permissionOverrides: user.permissionOverrides || { allow: [], deny: [] }
       };
-      if (JG.Storage) {
+      if (!JG.Auth.isPhpMode() && JG.Storage) {
         JG.Storage.set(SESSION_KEY, currentUser);
       }
       if (JG.Section && currentUser.sectionId) {
+        if (JG.Auth.isPhpMode() && JG.Config && JG.Config.SECTIONS && JG.Config.SECTIONS[currentUser.sectionId]) {
+          JG.Config.SECTIONS[currentUser.sectionId].active = true;
+        }
         JG.Section.setSection(currentUser.sectionId);
       }
       if (JG.EventBus) {
@@ -48,6 +59,9 @@
 
     logout: function () {
       currentUser = null;
+      if (JG.Http && typeof JG.Http.clearCsrfToken === 'function') {
+        JG.Http.clearCsrfToken();
+      }
       if (JG.Storage) {
         JG.Storage.remove(SESSION_KEY);
       }

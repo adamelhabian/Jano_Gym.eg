@@ -6,6 +6,20 @@
   JG.Modules.Dashboard = JG.Modules.Dashboard || {};
 
   JG.Modules.Dashboard.Service = {
+    getSummaryAsync: function (cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/dashboard', function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'تعذر تحميل بيانات الرئيسية.' }, null);
+            return;
+          }
+          cb(null, res);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Dashboard.Service.getSummary());
+    },
+
     getSummary: function () {
       var today = JG.DB.today();
       var monthPrefix = today.slice(0, 7);

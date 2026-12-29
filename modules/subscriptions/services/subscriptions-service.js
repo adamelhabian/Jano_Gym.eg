@@ -6,6 +6,37 @@
   JG.Modules.Subscriptions = JG.Modules.Subscriptions || {};
 
   JG.Modules.Subscriptions.Service = {
+    getTraineeContextAsync: function (traineeId, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/trainees/profile?id=' + encodeURIComponent(traineeId), function (err, res) {
+          if (err || !res || !res.ok || !res.trainee) {
+            cb(err || { message: 'المتدرب غير موجود.' }, null);
+            return;
+          }
+          cb(null, {
+            trainee: res.trainee,
+            previousSub: res.currentSub || null
+          });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Subscriptions.Service.getTraineeContext(traineeId));
+    },
+
+    renewAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/subscriptions/renew', payload, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر تجديد الاشتراك.' });
+            return;
+          }
+          cb(null, { ok: true, subscription: res.subscription });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Subscriptions.Service.renew(payload));
+    },
+
     getTraineeContext: function (traineeId) {
       var trainees = JG.DB.listBySection('trainees');
       var i;

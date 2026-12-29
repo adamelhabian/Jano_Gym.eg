@@ -6,6 +6,51 @@
   JG.Modules.Attendance = JG.Modules.Attendance || {};
 
   JG.Modules.Attendance.Service = {
+    searchByNameAsync: function (query, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/attendance/search?q=' + encodeURIComponent(query || ''), function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'تعذر البحث.' }, []);
+            return;
+          }
+          cb(null, res.matches || []);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Attendance.Service.searchByName(query));
+    },
+
+    getTraineeDetailAsync: function (traineeId, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/attendance/status?traineeId=' + encodeURIComponent(traineeId), function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'المتدرب غير موجود.' }, null);
+            return;
+          }
+          cb(null, res.detail);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Attendance.Service.getTraineeDetail(traineeId));
+    },
+
+    checkInAsync: function (traineeId, isCaptainOverride, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/attendance/check-in', {
+          traineeId: Number(traineeId),
+          isCaptainOverride: Boolean(isCaptainOverride)
+        }, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر تسجيل الحضور.' });
+            return;
+          }
+          cb(null, { ok: true, attendedAt: res.attendance.attendedAt, remainingAfter: res.remainingAfter });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Attendance.Service.checkIn(traineeId, isCaptainOverride));
+    },
+
     searchByName: function (query) {
       var q = String(query || '').replace(/^\s+|\s+$/g, '').toLowerCase();
       if (!q) {

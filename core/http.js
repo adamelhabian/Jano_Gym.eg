@@ -2,6 +2,7 @@
   'use strict';
 
   var JG = window.JanoGym = window.JanoGym || {};
+  var csrfToken = '';
 
   function buildUrl(path) {
     var base = (JG.Config && JG.Config.API && JG.Config.API.BASE_URL) ? JG.Config.API.BASE_URL : '/api';
@@ -39,6 +40,10 @@
       xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
     }
 
+    if (csrfToken && (method === 'POST' || method === 'PUT' || method === 'DELETE')) {
+      xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+    }
+
     xhr.onreadystatechange = function () {
       var parsed;
       if (xhr.readyState !== 4) {
@@ -54,8 +59,14 @@
         parsed = { raw: xhr.responseText };
       }
       if (xhr.status >= 200 && xhr.status < 300) {
+        if (parsed && parsed.csrfToken) {
+          csrfToken = String(parsed.csrfToken);
+        }
         finish(null, parsed);
       } else {
+        if (xhr.status === 401 && JG.EventBus) {
+          JG.EventBus.emit('auth:unauthorized', { path: path });
+        }
         finish({ status: xhr.status, data: parsed, message: (parsed && parsed.message) ? parsed.message : 'حدث خطأ أثناء تنفيذ الطلب.' }, null);
       }
     };
@@ -76,6 +87,15 @@
   }
 
   JG.Http = {
+    setCsrfToken: function (token) {
+      csrfToken = token ? String(token) : '';
+    },
+    getCsrfToken: function () {
+      return csrfToken;
+    },
+    clearCsrfToken: function () {
+      csrfToken = '';
+    },
     get: function (path, callback) {
       request('GET', path, null, callback);
     },

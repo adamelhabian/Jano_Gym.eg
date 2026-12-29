@@ -23,6 +23,98 @@
   }
 
   JG.Modules.Accounts.Service = {
+    getOverviewAsync: function (period, fromCustom, toCustom, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        var qs = '?period=' + encodeURIComponent(period || 'month') +
+          '&from=' + encodeURIComponent(fromCustom || '') +
+          '&to=' + encodeURIComponent(toCustom || '');
+        JG.Http.get('/accounts' + qs, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'تعذر تحميل الحسابات.' }, null);
+            return;
+          }
+          cb(null, res);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Accounts.Service.getOverview(period, fromCustom, toCustom));
+    },
+
+    addExpenseAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/accounts/expense', payload, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر تسجيل المصروف.' });
+            return;
+          }
+          cb(null, { ok: true });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Accounts.Service.addExpense(payload));
+    },
+
+    addIncomeAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/accounts/income', payload, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر تسجيل الوارد.' });
+            return;
+          }
+          cb(null, { ok: true });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Accounts.Service.addIncome(payload));
+    },
+
+    getDebtDetailAsync: function (subId, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/accounts?period=year', function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'تعذر تحميل تفاصيل المديونية.' }, null);
+            return;
+          }
+          var debts = res.debts || [];
+          var i;
+          for (i = 0; i < debts.length; i++) {
+            if (Number(debts[i].sub_id) === Number(subId)) {
+              cb(null, {
+                subscription: {
+                  id: Number(debts[i].sub_id),
+                  planName: debts[i].plan_name,
+                  startDate: debts[i].start_date,
+                  remainingDebt: Number(debts[i].remaining_debt)
+                },
+                trainee: {
+                  id: Number(debts[i].trainee_id),
+                  fullName: debts[i].full_name
+                }
+              });
+              return;
+            }
+          }
+          cb(null, null);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Accounts.Service.getDebtDetail(subId));
+    },
+
+    cancelDebtAsync: function (subId, reason, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/accounts/cancel-debt', { subscriptionId: Number(subId), reason: reason }, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر إلغاء المديونية.' });
+            return;
+          }
+          cb(null, { ok: true, cancelledAmount: res.cancelledAmount });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Accounts.Service.cancelDebt(subId, reason));
+    },
+
     getOverview: function (period, fromCustom, toCustom) {
       var range = getDateRange(period || 'month', fromCustom, toCustom);
       var payments = JG.DB.listBySection('payments');

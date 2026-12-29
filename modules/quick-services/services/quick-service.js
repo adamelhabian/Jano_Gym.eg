@@ -14,6 +14,35 @@
   JG.Modules.QuickServices.Service = {
     META: SERVICE_META,
 
+    getDefaultPriceAsync: function (serviceKey, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/settings', function (err, res) {
+          if (err || !res || !res.ok || !res.settings) {
+            cb(null, 0);
+            return;
+          }
+          var meta = SERVICE_META[serviceKey] || SERVICE_META.single_session;
+          cb(null, Number(res.settings[meta.settingKey] || 0));
+        });
+        return;
+      }
+      cb(null, JG.Modules.QuickServices.Service.getDefaultPrice(serviceKey));
+    },
+
+    recordAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/quick-services', payload, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر تسجيل الخدمة.' });
+            return;
+          }
+          cb(null, { ok: true, sale: res.sale });
+        });
+        return;
+      }
+      cb(null, JG.Modules.QuickServices.Service.record(payload));
+    },
+
     getDefaultPrice: function (serviceKey) {
       var settings = JG.DB.getSettings();
       var meta = SERVICE_META[serviceKey] || SERVICE_META.single_session;

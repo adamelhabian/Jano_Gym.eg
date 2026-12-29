@@ -7,8 +7,9 @@
 
   JG.Modules.Trainees.Controller = {
     mountList: function (outlet) {
-      var allRows = JG.Modules.Trainees.Service.listWithSummary();
+      var allRows = [];
       var searchQuery = '';
+      var seq = 0;
 
       function draw() {
         var q = String(searchQuery || '').replace(/^\s+|\s+$/g, '').toLowerCase();
@@ -54,7 +55,17 @@
         }
       }
 
-      draw();
+      var mySeq = ++seq;
+      outlet.innerHTML = '<div class="card empty-state">جاري تحميل قائمة المتدربين...</div>';
+      JG.Modules.Trainees.Service.listWithSummaryAsync(function (err, rows) {
+        if (mySeq !== seq) { return; }
+        if (err) {
+          outlet.innerHTML = '<div class="alert alert-error"><span>' + JG.Dom.escapeHtml(err.message || 'تعذر تحميل المتدربين.') + '</span></div>';
+          return;
+        }
+        allRows = rows || [];
+        draw();
+      });
     },
 
     mountNew: function (outlet) {
@@ -91,23 +102,28 @@
           })(pkgBtns[i]);
         }
 
-        JG.Dom.on(JG.Dom.qs('#new-trainee-form', outlet), 'submit', function (e) {
+        var form = JG.Dom.qs('#new-trainee-form', outlet);
+        JG.Dom.on(form, 'submit', function (e) {
           if (e && e.preventDefault) { e.preventDefault(); }
-          var res = JG.Modules.Trainees.Service.registerNew({
+          var btn = form.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; }
+          JG.Modules.Trainees.Service.registerNewAsync({
             fullName: state.fullName,
             planKey: state.planKey,
             packageKey: state.packageKey,
             startDate: state.startDate,
             paidAmount: state.paidAmount
+          }, function (saveErr, res) {
+            if (btn) { btn.disabled = false; }
+            if (saveErr || !res || !res.ok) {
+              var err = JG.Dom.qs('#nt-error', outlet);
+              err.style.display = 'flex';
+              JG.Dom.setText(err.querySelector('span'), (res && res.error) || (saveErr && saveErr.message) || 'تعذر تسجيل المتدرب.');
+              return;
+            }
+            JG.Toast.success('تم تسجيل المتدرب بنجاح.');
+            JG.Router.navigate('/trainees/profile?id=' + res.trainee.id);
           });
-          if (!res.ok) {
-            var err = JG.Dom.qs('#nt-error', outlet);
-            err.style.display = 'flex';
-            JG.Dom.setText(err.querySelector('span'), res.error);
-            return;
-          }
-          JG.Toast.success('تم تسجيل المتدرب بنجاح.');
-          JG.Router.navigate('/trainees/profile?id=' + res.trainee.id);
         });
       }
       draw();
@@ -147,9 +163,12 @@
           })(pkgBtns[i]);
         }
 
-        JG.Dom.on(JG.Dom.qs('#migrate-form', outlet), 'submit', function (e) {
+        var mForm = JG.Dom.qs('#migrate-form', outlet);
+        JG.Dom.on(mForm, 'submit', function (e) {
           if (e && e.preventDefault) { e.preventDefault(); }
-          var res = JG.Modules.Trainees.Service.migrateExisting({
+          var btn = mForm.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; }
+          JG.Modules.Trainees.Service.migrateExistingAsync({
             fullName: nameEl.value,
             planKey: state.planKey,
             packageKey: state.packageKey,
@@ -157,15 +176,17 @@
             endDate: JG.Dom.qs('#mg-end', outlet).value,
             totalSessions: totalEl.value,
             usedSessions: usedEl.value
+          }, function (saveErr, res) {
+            if (btn) { btn.disabled = false; }
+            if (saveErr || !res || !res.ok) {
+              var err = JG.Dom.qs('#mg-error', outlet);
+              err.style.display = 'flex';
+              JG.Dom.setText(err.querySelector('span'), (res && res.error) || (saveErr && saveErr.message) || 'تعذر نقل البيانات.');
+              return;
+            }
+            JG.Toast.success('تم نقل بيانات المتدرب بنجاح.');
+            JG.Router.navigate('/trainees/profile?id=' + res.trainee.id);
           });
-          if (!res.ok) {
-            var err = JG.Dom.qs('#mg-error', outlet);
-            err.style.display = 'flex';
-            JG.Dom.setText(err.querySelector('span'), res.error);
-            return;
-          }
-          JG.Toast.success('تم نقل بيانات المتدرب بنجاح.');
-          JG.Router.navigate('/trainees/profile?id=' + res.trainee.id);
         });
       }
       draw();
