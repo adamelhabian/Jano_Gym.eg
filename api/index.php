@@ -6,6 +6,7 @@
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'db.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'helpers.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'auth.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'trainees.php';
 
 $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
 $rawUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
@@ -29,6 +30,12 @@ $routes = array(
     '/auth/logout' => array('POST' => 'jg_handle_auth_logout'),
     '/auth/me' => array('GET' => 'jg_handle_auth_me'),
     '/auth/change-password' => array('POST' => 'jg_handle_auth_change_password'),
+    '/trainees' => array(
+        'GET' => 'jg_handle_trainees_list',
+        'POST' => 'jg_handle_trainees_create',
+        'PUT' => 'jg_handle_trainees_update',
+    ),
+    '/trainees/profile' => array('GET' => 'jg_handle_trainees_get'),
 );
 
 if (!isset($routes[$route])) {
