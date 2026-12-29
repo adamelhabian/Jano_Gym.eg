@@ -3,13 +3,13 @@
 
   var JG = window.JanoGym = window.JanoGym || {};
 
-  // Exact Stitch Primary Navigation (5 text-only pages)
+  // Primary Navigation (5 main pages with inline SVG icons)
   var navItems = [
-    { path: '/dashboard', label: 'الرئيسية', permission: 'dashboard.view' },
-    { path: '/attendance', label: 'تسجيل الحضور', permission: 'attendance.view' },
-    { path: '/trainees', label: 'المتدربين', permission: 'trainees.view' },
-    { path: '/accounts', label: 'الحسابات', permission: 'accounts.view' },
-    { path: '/settings', label: 'الإعدادات', permission: 'settings.view' }
+    { path: '/dashboard', label: 'الرئيسية', icon: 'home', permission: 'dashboard.view' },
+    { path: '/attendance', label: 'تسجيل الحضور', icon: 'check', permission: 'attendance.view' },
+    { path: '/trainees', label: 'المتدربين', icon: 'users', permission: 'trainees.view' },
+    { path: '/accounts', label: 'الحسابات', icon: 'wallet', permission: 'accounts.view' },
+    { path: '/settings', label: 'الإعدادات', icon: 'settings', permission: 'settings.view' }
   ];
 
   function matchesNav(activePath, itemPath) {
@@ -46,6 +46,7 @@
       isActive = matchesNav(activePath, item.path);
       html +=
         '<a href="#' + item.path + '" class="sidebar-nav-item' + (isActive ? ' is-active' : '') + '">' +
+          (JG.Icons && item.icon ? JG.Icons.svg(item.icon) : '') +
           '<span>' + escape(item.label) + '</span>' +
         '</a>';
     }
@@ -73,6 +74,7 @@
             '<div class="sidebar-footer">' +
               (user ? '<div class="stat-meta" style="margin-bottom:8px;padding:0 8px">' + escape(user.displayName || user.username) + '</div>' : '') +
               '<button type="button" class="sidebar-nav-item btn-ghost btn-block" data-action="logout" style="margin-bottom:8px">' +
+                (JG.Icons ? JG.Icons.svg('logout') : '') +
                 '<span>تسجيل الخروج</span>' +
               '</button>' +
               '<div class="stat-meta" style="padding:0 8px">نسخة سطح المكتب — نظام محلي</div>' +
