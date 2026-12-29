@@ -74,13 +74,17 @@
       assert('Migration succeeds with isMigrated=true', mig.ok && mig.subscription.isMigrated === true);
       assert('Migration creates zero payment and zero attendance', JG.DB.listBySection('payments').length === payCountBefore && JG.DB.listBySection('attendance').length === attCountBefore);
 
-      // 4. Renewal preserves history
+      // 4. Attendance expired_empty blocks BOTH normal check-in and captain override
+      var expEmptyNormal = JG.Modules.Attendance.Service.checkIn(3, false);
+      var expEmptyOverride = JG.Modules.Attendance.Service.checkIn(3, true);
+      assert('Expired with 0 sessions blocks normal and captain override check-in', expEmptyNormal.ok === false && expEmptyOverride.ok === false);
+
+      // 5. Renewal preserves history
       var subsBeforeRenew = JG.DB.listBySection('subscriptions').length;
       var ren = JG.Modules.Subscriptions.Service.renew({ traineeId: 3, planKey: 'day_by_day', packageKey: 'full', paidAmount: 200 });
       assert('Renewal creates a new independent subscription', ren.ok && JG.DB.listBySection('subscriptions').length === subsBeforeRenew + 1);
 
-      // 5. Attendance states
-      var expEmpty = JG.Modules.Attendance.Service.checkIn(3, false); // after renew? test trainee 3 before renew is covered; check active trainee 1:
+      // 6. Attendance active & expired_sessions states
       var activeCheck = JG.Modules.Attendance.Service.checkIn(1, false);
       assert('Active check-in deducts 1 session', activeCheck.ok && activeCheck.remainingAfter === 4);
 
