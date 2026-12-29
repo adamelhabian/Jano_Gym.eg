@@ -10,6 +10,8 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 't
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'subscriptions.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'attendance.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'accounts.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'quick-services.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'settings.php';
 
 $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
 $rawUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
@@ -56,6 +58,14 @@ $routes = array(
     '/accounts/expense' => array('POST' => 'jg_handle_acc_expense'),
     '/accounts/collect-debt' => array('POST' => 'jg_handle_acc_collect_debt'),
     '/accounts/cancel-debt' => array('POST' => 'jg_handle_acc_cancel_debt'),
+    '/quick-services' => array(
+        'GET' => 'jg_handle_qs_list',
+        'POST' => 'jg_handle_qs_create',
+    ),
+    '/settings' => array(
+        'GET' => 'jg_handle_settings_get',
+        'PUT' => 'jg_handle_settings_update',
+    ),
 );
 
 if (!isset($routes[$route])) {
