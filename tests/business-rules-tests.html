@@ -138,7 +138,58 @@
       var qsSauna = JG.Modules.QuickServices.Service.record({ serviceKey: 'sauna_steam', traineeName: '', amount: 150, date: JG.DB.today() });
       assert('Quick service sauna_steam allows empty name', qsSauna.ok === true);
 
-      // 7. Debt cancellation audit-safe (no income/expense added)
+      // 8. Debt collection (Trainees workflow — partial, full, multiple, validation, isolation)
+      JG.DB.reset();
+      var accBefore = JG.Modules.Accounts.Service.getOverview('year');
+      var attBeforeDc = JG.DB.listBySection('attendance').length;
+      var subsBeforeDc = JG.DB.listBySection('subscriptions').length;
+      var payBeforeDc = JG.DB.listBySection('payments').length;
+      var origSubDc = JG.DB.getLatestSubscription(5); // remainingDebt = 150
+      var origEndDc = origSubDc.endDate;
+      var origUsedDc = origSubDc.usedSessions;
+
+      // Reject zero, negative, and excessive amounts
+      assert('Debt collection rejects zero amount', JG.Modules.Trainees.Service.recordPayment(5, 6, 0, '').ok === false);
+      assert('Debt collection rejects negative amount', JG.Modules.Trainees.Service.recordPayment(5, 6, -20, '').ok === false);
+      assert('Debt collection rejects amount > remaining debt', JG.Modules.Trainees.Service.recordPayment(5, 6, 200, '').ok === false);
+
+      // Partial collection: 100 of 150 EGP
+      var partDc = JG.Modules.Trainees.Service.recordPayment(5, 6, 100, 'دفعة أولى');
+      var accAfterPart = JG.Modules.Accounts.Service.getOverview('year');
+      assert('Partial debt collection reduces debt to 50 and updates income/net by +100 only',
+        partDc.ok && partDc.remainingDebt === 50 &&
+        accAfterPart.totalIncome === accBefore.totalIncome + 100 &&
+        accAfterPart.totalExpense === accBefore.totalExpense &&
+        accAfterPart.net === accBefore.net + 100 &&
+        JG.DB.listBySection('payments').length === payBeforeDc + 1);
+
+      // Second collection: remaining 50 EGP (full payoff across multiple collections)
+      var fullDc = JG.Modules.Trainees.Service.recordPayment(5, 6, 50, 'دفعة أخيرة');
+      var accAfterFull = JG.Modules.Accounts.Service.getOverview('year');
+      var afterSubDc = JG.DB.getLatestSubscription(5);
+      assert('Second collection clears debt to 0, adds +50, and preserves attendance/subscription',
+        fullDc.ok && fullDc.remainingDebt === 0 &&
+        accAfterFull.totalIncome === accBefore.totalIncome + 150 &&
+        accAfterFull.totalExpense === accBefore.totalExpense &&
+        accAfterFull.net === accBefore.net + 150 &&
+        JG.DB.listBySection('payments').length === payBeforeDc + 2 &&
+        JG.DB.listBySection('attendance').length === attBeforeDc &&
+        JG.DB.listBySection('subscriptions').length === subsBeforeDc &&
+        afterSubDc.usedSessions === origUsedDc &&
+        afterSubDc.endDate === origEndDc);
+
+      // Reject further collection on settled debt (prevents duplicate payment)
+      assert('Debt collection rejects already-settled debt', JG.Modules.Trainees.Service.recordPayment(5, 6, 10, '').ok === false);
+
+      // Men/Women section isolation: insert a women-section trainee & debt and verify men cannot collect it
+      var dbIso = JG.DB.getState();
+      dbIso.trainees.push({ id: 500, sectionId: 'women', fullName: 'متدربة قسم حريمي', phone: '', notes: '', createdAt: JG.DB.today() });
+      dbIso.subscriptions.push({ id: 500, sectionId: 'women', traineeId: 500, planKey: 'day_by_day', planName: 'يوم ويوم', packageKey: 'full', packageName: 'شهر كامل', totalSessions: 12, usedSessions: 0, totalPrice: 300, paidAmount: 100, remainingDebt: 200, cancelledDebt: 0, startDate: JG.DB.today(), endDate: JG.DB.addDays(JG.DB.today(), 30), isMigrated: false, createdAt: JG.DB.today() });
+      JG.DB.save();
+      assert('Men section cannot collect Women section debt', JG.Modules.Trainees.Service.recordPayment(500, 500, 100, '').ok === false);
+
+      // 9. Debt cancellation audit-safe (no income/expense added)
+      JG.DB.reset();
       var payBeforeCd = JG.DB.listBySection('payments').length;
       var expBeforeCd = JG.DB.listBySection('expenses').length;
       var cd = JG.Modules.Accounts.Service.cancelDebt(1, 'إعفاء إداري');
