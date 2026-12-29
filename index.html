@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/css/reset.css">
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/screens.css">
 </head>
 <body>
   <div id="app"></div>
@@ -32,48 +33,144 @@
   <script src="shared/components/modal.js"></script>
   <script src="shared/layouts/app-shell.js"></script>
 
-  <!-- Foundation Bootstrap -->
+  <!-- Data Store (Backend-agnostic mock repository) -->
+  <script src="core/mock-db.js"></script>
+
+  <!-- Feature Modules -->
+  <script src="modules/users/services/users-service.js"></script>
+  <script src="modules/users/views/login-view.js"></script>
+  <script src="modules/users/controllers/login-controller.js"></script>
+
+  <script src="modules/dashboard/services/dashboard-service.js"></script>
+  <script src="modules/dashboard/views/dashboard-view.js"></script>
+  <script src="modules/dashboard/controllers/dashboard-controller.js"></script>
+
+  <script src="modules/quick-services/services/quick-service.js"></script>
+  <script src="modules/quick-services/views/quick-service-view.js"></script>
+  <script src="modules/quick-services/controllers/quick-service-controller.js"></script>
+
+  <script src="modules/attendance/services/attendance-service.js"></script>
+  <script src="modules/attendance/views/attendance-view.js"></script>
+  <script src="modules/attendance/controllers/attendance-controller.js"></script>
+
+  <script src="modules/trainees/services/trainees-service.js"></script>
+  <script src="modules/trainees/views/trainees-list-view.js"></script>
+  <script src="modules/trainees/views/trainee-forms-view.js"></script>
+  <script src="modules/trainees/views/trainee-profile-view.js"></script>
+  <script src="modules/trainees/controllers/trainees-controller.js"></script>
+
+  <script src="modules/subscriptions/services/subscriptions-service.js"></script>
+  <script src="modules/subscriptions/views/renew-view.js"></script>
+  <script src="modules/subscriptions/controllers/subscriptions-controller.js"></script>
+
+  <script src="modules/accounts/services/accounts-service.js"></script>
+  <script src="modules/accounts/views/accounts-views.js"></script>
+  <script src="modules/accounts/controllers/accounts-controller.js"></script>
+
+  <script src="modules/settings/services/settings-service.js"></script>
+  <script src="modules/settings/views/settings-view.js"></script>
+  <script src="modules/settings/controllers/settings-controller.js"></script>
+
+  <!-- App Bootstrap -->
   <script>
     (function (window) {
       'use strict';
 
       var JG = window.JanoGym;
       var root = document.getElementById('app');
-      var outlet;
+      var shellMode = null; // 'full' | 'login'
 
       JG.Section.init();
       JG.Auth.init();
 
-      outlet = JG.AppShell.render(root, JG.Config.ROUTES.DASHBOARD, true);
+      function ensureShell(showSidebar, path) {
+        var desired = showSidebar ? 'full' : 'login';
+        var outlet = document.getElementById('app-outlet');
+        if (shellMode !== desired || !outlet) {
+          outlet = JG.AppShell.render(root, path, showSidebar);
+          shellMode = desired;
+          JG.Router.setOutlet(outlet);
+        } else if (showSidebar) {
+          JG.AppShell.updateActiveNav(path);
+        }
+        return outlet;
+      }
 
-      function renderFoundationPlaceholder(routeName) {
-        return function (ctx) {
-          JG.AppShell.updateActiveNav(ctx.path);
-          ctx.outlet.innerHTML =
-            '<div class="page-header">' +
-              '<div>' +
-                '<h1 class="page-title">' + JG.Dom.escapeHtml(routeName) + '</h1>' +
-                '<p class="page-subtitle">تم تجهيز الأساس البرمجي فقط — لم يتم تنفيذ صفحات التطبيق بعد.</p>' +
-              '</div>' +
-            '</div>' +
-            '<div class="card">' +
-              '<p>المسار الحالي: <code>' + JG.Dom.escapeHtml(ctx.path) + '</code></p>' +
-              '<p>القسم النشط: <strong>' + JG.Dom.escapeHtml(JG.Section.getCurrent().nameAr) + '</strong></p>' +
-            '</div>';
+      function mountProtected(permission, mountFn) {
+        return {
+          requiresAuth: true,
+          permission: permission,
+          handler: function (ctx) {
+            var outlet = ensureShell(true, ctx.path);
+            mountFn(outlet, ctx.query);
+          }
         };
       }
 
-      JG.Router.register(JG.Config.ROUTES.LOGIN, { requiresAuth: false, handler: renderFoundationPlaceholder('تسجيل الدخول') });
-      JG.Router.register(JG.Config.ROUTES.DASHBOARD, { requiresAuth: false, handler: renderFoundationPlaceholder('الرئيسية') });
-      JG.Router.register(JG.Config.ROUTES.ATTENDANCE, { requiresAuth: false, handler: renderFoundationPlaceholder('تسجيل الحضور') });
-      JG.Router.register(JG.Config.ROUTES.TRAINEES, { requiresAuth: false, handler: renderFoundationPlaceholder('المتدربين') });
-      JG.Router.register(JG.Config.ROUTES.SUBSCRIPTIONS, { requiresAuth: false, handler: renderFoundationPlaceholder('الاشتراكات') });
-      JG.Router.register(JG.Config.ROUTES.ACCOUNTS, { requiresAuth: false, handler: renderFoundationPlaceholder('الحسابات') });
-      JG.Router.register(JG.Config.ROUTES.QUICK_SERVICES, { requiresAuth: false, handler: renderFoundationPlaceholder('خدمة سريعة') });
-      JG.Router.register(JG.Config.ROUTES.USERS, { requiresAuth: false, handler: renderFoundationPlaceholder('المستخدمين') });
-      JG.Router.register(JG.Config.ROUTES.SETTINGS, { requiresAuth: false, handler: renderFoundationPlaceholder('الإعدادات') });
+      // 1. Login (no sidebar)
+      JG.Router.register('/login', {
+        requiresAuth: false,
+        handler: function (ctx) {
+          var outlet = ensureShell(false, ctx.path);
+          JG.Modules.Users.LoginController.mount(outlet);
+        }
+      });
 
-      JG.Router.init(outlet);
+      // 2. Dashboard
+      JG.Router.register('/dashboard', mountProtected('dashboard.view', function (outlet) {
+        JG.Modules.Dashboard.Controller.mount(outlet);
+      }));
+
+      // 3. Attendance (active, expired with sessions, expired empty)
+      JG.Router.register('/attendance', mountProtected('attendance.view', function (outlet, query) {
+        JG.Modules.Attendance.Controller.mount(outlet, query);
+      }));
+
+      // 4. Quick Services
+      JG.Router.register('/quick-services', mountProtected('quick_services.create', function (outlet, query) {
+        JG.Modules.QuickServices.Controller.mount(outlet, query);
+      }));
+
+      // 5. Trainees (list, new, migrate, profile)
+      JG.Router.register('/trainees', mountProtected('trainees.view', function (outlet) {
+        JG.Modules.Trainees.Controller.mountList(outlet);
+      }));
+      JG.Router.register('/trainees/new', mountProtected('trainees.create', function (outlet) {
+        JG.Modules.Trainees.Controller.mountNew(outlet);
+      }));
+      JG.Router.register('/trainees/migrate', mountProtected('trainees.create', function (outlet) {
+        JG.Modules.Trainees.Controller.mountMigrate(outlet);
+      }));
+      JG.Router.register('/trainees/profile', mountProtected('trainees.view', function (outlet, query) {
+        JG.Modules.Trainees.Controller.mountProfile(outlet, query);
+      }));
+
+      // 6. Subscriptions (renew)
+      JG.Router.register('/subscriptions/renew', mountProtected('subscriptions.renew', function (outlet, query) {
+        JG.Modules.Subscriptions.Controller.mountRenew(outlet, query);
+      }));
+
+      // 7. Accounts (overview, expense, income, cancel debt)
+      JG.Router.register('/accounts', mountProtected('accounts.view', function (outlet) {
+        JG.Modules.Accounts.Controller.mountMain(outlet);
+      }));
+      JG.Router.register('/accounts/expense', mountProtected('accounts.expense', function (outlet) {
+        JG.Modules.Accounts.Controller.mountNewExpense(outlet);
+      }));
+      JG.Router.register('/accounts/income', mountProtected('accounts.income', function (outlet) {
+        JG.Modules.Accounts.Controller.mountNewIncome(outlet);
+      }));
+      JG.Router.register('/accounts/cancel-debt', mountProtected('accounts.view', function (outlet, query) {
+        JG.Modules.Accounts.Controller.mountCancelDebt(outlet, query);
+      }));
+
+      // 8. Settings
+      JG.Router.register('/settings', mountProtected('settings.view', function (outlet) {
+        JG.Modules.Settings.Controller.mount(outlet);
+      }));
+
+      // Initialize router
+      JG.Router.init(ensureShell(JG.Auth.isAuthenticated(), JG.Router.getCurrentPath()));
     })(window);
   </script>
 </body>
