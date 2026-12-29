@@ -1,0 +1,48 @@
+<?php
+/**
+ * Jano Gym — Single REST API Front Controller (PHP 7.4+ compatible)
+ */
+
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'db.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'helpers.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'auth.php';
+
+$method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
+$rawUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
+$path = parse_url($rawUri, PHP_URL_PATH);
+$path = rtrim((string) $path, '/');
+if ($path === '') {
+    $path = '/';
+}
+
+// Strip optional /api prefix for flexible deployment under /api or router script
+if (strpos($path, '/api/') === 0) {
+    $route = substr($path, 4);
+} elseif ($path === '/api') {
+    $route = '/';
+} else {
+    $route = $path;
+}
+
+$routes = array(
+    '/auth/login' => array('POST' => 'jg_handle_auth_login'),
+    '/auth/logout' => array('POST' => 'jg_handle_auth_logout'),
+    '/auth/me' => array('GET' => 'jg_handle_auth_me'),
+    '/auth/change-password' => array('POST' => 'jg_handle_auth_change_password'),
+);
+
+if (!isset($routes[$route])) {
+    jg_error_response('المسار المطلوب غير موجود.', 404);
+}
+
+if (!isset($routes[$route][$method])) {
+    jg_error_response('طريقة الطلب غير مدعومة لهذا المسار.', 405);
+}
+
+try {
+    $handler = $routes[$route][$method];
+    $handler();
+} catch (Exception $e) {
+    error_log('Jano Gym API error: ' . $e->getMessage());
+    jg_error_response('حدث خطأ داخلي في الخادم.', 500);
+}

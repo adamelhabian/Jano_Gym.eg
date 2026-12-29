@@ -90,3 +90,43 @@ function jg_validate_non_negative_number($value, $label)
     }
     return null;
 }
+
+function jg_get_csrf_token()
+{
+    jg_start_session();
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function jg_require_csrf($providedToken = null)
+{
+    jg_start_session();
+    $sessionToken = isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : '';
+    if ($providedToken === null) {
+        $providedToken = isset($_SERVER['HTTP_X_CSRF_TOKEN']) ? $_SERVER['HTTP_X_CSRF_TOKEN'] : '';
+    }
+    if ($sessionToken === '' || $providedToken === '' || !hash_equals($sessionToken, (string) $providedToken)) {
+        jg_error_response('رمز الحماية (CSRF) غير صالح.', 403);
+    }
+}
+
+function jg_destroy_session()
+{
+    jg_start_session();
+    $_SESSION = array();
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
+    }
+    session_destroy();
+}
