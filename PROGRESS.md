@@ -23,15 +23,16 @@
 
 ## Verified Test Results (Executed via Node `vm` Harness)
 - `tests/foundation-tests.html`: **14 passed / 0 failed**
-- `tests/business-rules-tests.html`: **17 passed / 0 failed**
+- `tests/business-rules-tests.html`: **20 passed / 0 failed**
 - `node --check` on all `.js` files: **0 syntax errors**
 - Static audit: **0 missing assets**, **0 unregistered routes**, **0 ES6/modern API leaks**, **0 external URLs**.
 
 ## Recent Updates
+- Fixed Attendance subscription state logic to enforce all 4 exact states (`active`, `active_empty`, `expired_sessions`, `expired_empty`) — removing the renew button from `active`, keeping captain override strictly to `expired_sessions`, and verifying all button/session/expiry/renewal effects in tests (`0f8348c`).
+- Refined Dashboard visual appearance to match Stitch (`#EFF0FF` primary stat card, `#EFF3FA` secondary stat cards, `#102E70` Deep Blue titles, inline SVG icons on stat & quick-action cards, soft date pill) while preserving the single-row `grid-4` layout (`8941d10`).
 - Changed displayed currency label from `ج.م` to `جنيه` across config, formatter, views, and tests (`c06dbd7`).
 - Added inline SVG icons to all 5 sidebar navigation items and logout using `JG.Icons` (`8679d8d`).
 - Made trainee name optional for `single_session` quick service while keeping amount (`> 0`) and date required, with updated business-rule tests (`2922406`).
-- Refined dashboard stat cards (preserving single-row `grid-4` layout), input focus rings, and table polish (`985eb1c`).
 
 ## Remaining Limitations & Known Notes
 1. **Self-hosted Cairo fonts included**: Arabic and Latin `.woff2` files for weights `400`, `600`, and `700` are now stored locally in `assets/fonts/` and declared with `unicode-range` in `assets/css/fonts.css` — zero missing assets and zero external CDN requests.
