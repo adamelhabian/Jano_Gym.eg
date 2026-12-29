@@ -9,6 +9,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'a
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'trainees.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'subscriptions.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'attendance.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'accounts.php';
 
 $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
 $rawUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
@@ -50,6 +51,11 @@ $routes = array(
     '/attendance/search' => array('GET' => 'jg_handle_att_search'),
     '/attendance/status' => array('GET' => 'jg_handle_att_status'),
     '/attendance/check-in' => array('POST' => 'jg_handle_att_checkin'),
+    '/accounts' => array('GET' => 'jg_handle_acc_overview'),
+    '/accounts/income' => array('POST' => 'jg_handle_acc_income'),
+    '/accounts/expense' => array('POST' => 'jg_handle_acc_expense'),
+    '/accounts/collect-debt' => array('POST' => 'jg_handle_acc_collect_debt'),
+    '/accounts/cancel-debt' => array('POST' => 'jg_handle_acc_cancel_debt'),
 );
 
 if (!isset($routes[$route])) {
