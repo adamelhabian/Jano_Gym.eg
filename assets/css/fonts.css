@@ -1,0 +1,26 @@
+/* Jano Gym — Self-hosted Cairo Fonts (No external CDN dependencies) */
+/* Place local Cairo font files in assets/fonts/ (cairo-regular, cairo-semibold, cairo-bold). */
+
+@font-face {
+  font-family: "Cairo";
+  src: local("Cairo Regular"), local("Cairo"), url("../fonts/cairo-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cairo";
+  src: local("Cairo SemiBold"), url("../fonts/cairo-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cairo";
+  src: local("Cairo Bold"), url("../fonts/cairo-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

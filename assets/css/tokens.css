@@ -1,0 +1,67 @@
+/* Jano Gym — Design Tokens (Source of Truth: Stitch DESIGN.md) */
+:root {
+  /* Brand & Primary */
+  --color-primary: #1749B8;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EFF0FF;
+  --color-on-primary-container: #1749B8;
+  --color-deep-blue: #102E70;
+  --color-on-deep-blue: #FFFFFF;
+  --color-cyan-accent: #00BCEB;
+
+  /* Surfaces & Text */
+  --color-surface: #FFFFFF;
+  --color-surface-page: #F6F8FC;
+  --color-surface-container-low: #F6F8FC;
+  --color-surface-container: #EFF3FA;
+  --color-on-surface: #181B27;
+  --color-on-surface-variant: #5B5E6B;
+  --color-outline: #E5EAF2;
+  --color-outline-variant: #CBD5E1;
+
+  /* Semantic */
+  --color-success: #15803D;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #DCFCE7;
+  --color-on-success-container: #14532D;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFEDEA;
+  --color-on-error-container: #690005;
+  --color-warning: #B45309;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+
+  /* Typography */
+  --font-family-base: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-size-display-lg: 32px;
+  --font-size-headline-lg: 26px;
+  --font-size-headline-md: 20px;
+  --font-size-headline-sm: 18px;
+  --font-size-title-md: 16px;
+  --font-size-body-lg: 16px;
+  --font-size-body-md: 15px;
+  --font-size-body-sm: 13px;
+  --font-size-label-lg: 15px;
+  --font-size-label-md: 14px;
+  --font-size-label-sm: 12px;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --sidebar-width: 272px;
+
+  /* Shapes */
+  --radius-sm: 6px;
+  --radius-default: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Elevation (restrained for performance) */
+  --shadow-floating: 0 10px 25px -5px rgba(16, 46, 112, 0.08);
+}
