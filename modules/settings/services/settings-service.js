@@ -6,6 +6,34 @@
   JG.Modules.Settings = JG.Modules.Settings || {};
 
   JG.Modules.Settings.Service = {
+    getPricesAsync: function (cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/settings', function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'تعذر تحميل الإعدادات.' }, null);
+            return;
+          }
+          cb(null, res.settings);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Settings.Service.getPrices());
+    },
+
+    savePricesAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.put('/settings', payload, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر حفظ الإعدادات.' });
+            return;
+          }
+          cb(null, { ok: true, settings: res.settings });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Settings.Service.savePrices(payload));
+    },
+
     getPrices: function () {
       return JG.DB.getSettings();
     },

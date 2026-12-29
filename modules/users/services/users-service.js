@@ -6,6 +6,32 @@
   JG.Modules.Users = JG.Modules.Users || {};
 
   JG.Modules.Users.Service = {
+    authenticateAsync: function (username, password, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/auth/login', { username: username, password: password }, function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'اسم المستخدم أو كلمة المرور غير صحيحة.' }, null);
+            return;
+          }
+          cb(null, {
+            id: res.account.id,
+            username: res.account.username,
+            displayName: res.account.displayName,
+            role: 'owner',
+            sectionId: res.section.slug,
+            permissionOverrides: { allow: [], deny: [] }
+          });
+        });
+        return;
+      }
+      var user = JG.Modules.Users.Service.authenticate(username, password);
+      if (!user) {
+        cb({ message: 'اسم المستخدم أو كلمة المرور غير صحيحة.' }, null);
+      } else {
+        cb(null, user);
+      }
+    },
+
     authenticate: function (username, password) {
       var users = JG.DB.listBySection('users');
       var u = String(username || '').replace(/^\s+|\s+$/g, '');
