@@ -19,6 +19,9 @@ if exist "%~dp0php\php.exe" (
   )
 )
 
+REM Invalidate sessions from any previous launch (even if server is already running)
+"%PHP_BIN%" "%~dp0api\bump-launch.php"
+
 REM Avoid duplicate instance if server is already listening on PORT
 netstat -ano | findstr ":%PORT% " | findstr "LISTENING" >nul 2>&1
 if not errorlevel 1 (

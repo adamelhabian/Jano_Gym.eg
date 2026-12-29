@@ -149,6 +149,17 @@ try {
     $st = http_req('PUT', '/api/settings', array('single_session_price' => 65), $csrf);
     assert_true('PUT /api/settings updates price', $st['status'] === 200 && (float)$st['json']['settings']['single_session_price'] === 65.0);
 
+    // 5b. Relaunch epoch invalidation: bumping launch.epoch rejects old session cookie with 401
+    $epochPath = dirname($tmpDb) . DIRECTORY_SEPARATOR . 'launch.epoch';
+    file_put_contents($epochPath, bin2hex(random_bytes(16)), LOCK_EX);
+    assert_true('Bumping launch epoch invalidates previous session cookie (401)', http_req('GET', '/api/auth/me')['status'] === 401);
+
+    // Re-login after relaunch succeeds
+    $relogin = http_req('POST', '/api/auth/login', array('username' => 'janogym_men', 'password' => 'MenPass!1'));
+    $csrf = isset($relogin['json']['csrfToken']) ? $relogin['json']['csrfToken'] : '';
+    assert_true('Re-login after relaunch succeeds and restores access', $relogin['status'] === 200 && http_req('GET', '/api/auth/me')['status'] === 200);
+    @unlink($epochPath);
+
     // 6. Logout invalidates session
     $out = http_req('POST', '/api/auth/logout', array(), $csrf);
     assert_true('POST /api/auth/logout succeeds and invalidates /auth/me', $out['status'] === 200 && http_req('GET', '/api/auth/me')['status'] === 401);

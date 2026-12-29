@@ -54,15 +54,50 @@ function jg_start_session()
     session_start();
 }
 
+function jg_launch_epoch_path()
+{
+    $config = jg_get_config();
+    return dirname($config['db_path']) . DIRECTORY_SEPARATOR . 'launch.epoch';
+}
+
+function jg_get_launch_epoch()
+{
+    $path = jg_launch_epoch_path();
+    if (!is_file($path)) {
+        return '';
+    }
+    $val = @file_get_contents($path);
+    return $val !== false ? trim($val) : '';
+}
+
+function jg_bump_launch_epoch()
+{
+    $path = jg_launch_epoch_path();
+    $dir = dirname($path);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0750, true);
+    }
+    $epoch = bin2hex(random_bytes(16));
+    file_put_contents($path, $epoch, LOCK_EX);
+    return $epoch;
+}
+
 /**
  * Returns the authenticated section_id strictly from the PHP session.
  * Never trusts client-supplied section IDs or headers.
+ * Invalidates sessions created before the latest application launch.
  */
 function jg_require_auth_section_id()
 {
     jg_start_session();
     if (!isset($_SESSION['account_id']) || !isset($_SESSION['section_id'])) {
         jg_error_response('يرجى تسجيل الدخول أولاً.', 401);
+    }
+    $currentEpoch = jg_get_launch_epoch();
+    $sessionEpoch = isset($_SESSION['launch_epoch']) ? (string) $_SESSION['launch_epoch'] : '';
+    if ($currentEpoch !== '' && $sessionEpoch !== $currentEpoch) {
+        jg_destroy_session();
+        jg_error_response('تم إعادة تشغيل التطبيق — يرجى تسجيل الدخول مرة أخرى.', 401);
     }
     return (int) $_SESSION['section_id'];
 }

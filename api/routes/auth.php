@@ -66,6 +66,7 @@ function jg_auth_login_logic(PDO $pdo, $username, $password)
     $_SESSION['account_id'] = (int) $row['id'];
     $_SESSION['section_id'] = (int) $row['section_id'];
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $_SESSION['launch_epoch'] = jg_get_launch_epoch();
 
     return array(
         'ok' => true,
