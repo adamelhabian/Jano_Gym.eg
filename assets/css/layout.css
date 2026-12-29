@@ -1,0 +1,162 @@
+/* Jano Gym — Application Shell & Layout Helpers (Desktop-first RTL) */
+.app-shell {
+  min-height: 100vh;
+  display: block;
+}
+
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background-color: var(--color-surface);
+  border-left: 1px solid var(--color-outline);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg) var(--space-md);
+  z-index: 20;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--color-outline);
+  margin-bottom: var(--space-md);
+}
+
+.sidebar-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-default);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-title {
+  font-size: var(--font-size-headline-sm);
+  font-weight: 700;
+  color: var(--color-deep-blue);
+  line-height: 1.25;
+}
+
+.sidebar-brand-sub {
+  font-size: var(--font-size-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--space-md);
+  margin-bottom: 4px;
+  border-radius: var(--radius-default);
+  font-size: var(--font-size-label-lg);
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.sidebar-nav-item:hover {
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+
+.sidebar-nav-item.is-active {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--color-outline);
+  padding-top: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.app-main {
+  margin-right: var(--sidebar-width);
+  padding: var(--space-xl);
+  min-height: 100vh;
+}
+
+.app-main.is-fullscreen {
+  margin-right: 0;
+  padding: var(--space-lg);
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: var(--font-size-headline-lg);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  line-height: 1.35;
+}
+
+.page-subtitle {
+  font-size: var(--font-size-body-md);
+  color: var(--color-on-surface-variant);
+  margin-top: 2px;
+}
+
+.section-gap {
+  margin-bottom: var(--space-lg);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+@media (max-width: 1024px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .app-sidebar {
+    position: static;
+    width: 100%;
+    border-left: 0;
+    border-bottom: 1px solid var(--color-outline);
+  }
+  .app-main {
+    margin-right: 0;
+    padding: var(--space-md);
+  }
+  .grid-2, .grid-3, .grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
