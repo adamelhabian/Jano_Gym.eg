@@ -3,50 +3,114 @@
  * Jano Gym — Trainees Route Handlers (PHP 7.4+ compatible)
  */
 
-function jg_trainees_list_logic(PDO $pdo, $sectionId, $searchQuery = '')
+function jg_trainees_list_logic(PDO $pdo, $sectionId, $searchQuery = '', $refDate = null)
 {
     $sec = (int) $sectionId;
     $q = trim((string) $searchQuery);
+    $today = $refDate !== null ? $refDate : date('Y-m-d');
+
+    $sql =
+        'SELECT t.id, t.full_name, t.phone, t.notes, t.created_at,
+                COALESCE(d.total_debt, 0) AS total_debt,
+                la.last_attendance,
+                ls.id AS sub_id, ls.plan_key, ls.plan_name, ls.package_key, ls.package_name,
+                ls.total_sessions, ls.used_sessions, ls.total_price, ls.paid_amount,
+                ls.remaining_debt, ls.cancelled_debt, ls.start_date, ls.end_date, ls.is_migrated
+         FROM trainees t
+         LEFT JOIN (
+             SELECT trainee_id, SUM(remaining_debt) AS total_debt
+             FROM subscriptions WHERE section_id = :sec_d GROUP BY trainee_id
+         ) d ON d.trainee_id = t.id
+         LEFT JOIN (
+             SELECT trainee_id, MAX(attended_at) AS last_attendance
+             FROM attendance WHERE section_id = :sec_a GROUP BY trainee_id
+         ) la ON la.trainee_id = t.id
+         LEFT JOIN (
+             SELECT s.* FROM subscriptions s
+             INNER JOIN (
+                 SELECT trainee_id, MAX(id) AS max_id
+                 FROM subscriptions WHERE section_id = :sec_s GROUP BY trainee_id
+             ) m ON m.max_id = s.id
+         ) ls ON ls.trainee_id = t.id
+         WHERE t.section_id = :sec_t';
+
+    $params = array(
+        ':sec_d' => $sec,
+        ':sec_a' => $sec,
+        ':sec_s' => $sec,
+        ':sec_t' => $sec,
+    );
 
     if ($q !== '') {
-        $stmt = $pdo->prepare(
-            'SELECT id, section_id, full_name, phone, notes, created_at
-             FROM trainees
-             WHERE section_id = :section_id AND full_name LIKE :q
-             ORDER BY id DESC'
-        );
-        $stmt->execute(array(
-            ':section_id' => $sec,
-            ':q' => '%' . $q . '%',
-        ));
-    } else {
-        $stmt = $pdo->prepare(
-            'SELECT id, section_id, full_name, phone, notes, created_at
-             FROM trainees
-             WHERE section_id = :section_id
-             ORDER BY id DESC'
-        );
-        $stmt->execute(array(':section_id' => $sec));
+        $sql .= ' AND t.full_name LIKE :q';
+        $params[':q'] = '%' . $q . '%';
     }
+    $sql .= ' ORDER BY t.id DESC';
 
-    $rows = $stmt->fetchAll();
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
     $out = array();
-    foreach ($rows as $row) {
-        $tid = (int) $row['id'];
+    foreach ($stmt->fetchAll() as $row) {
+        $sub = null;
+        $used = 0;
+        $remaining = 0;
+        $status = 'expired_empty';
 
-        $debtStmt = $pdo->prepare(
-            'SELECT COALESCE(SUM(remaining_debt), 0) FROM subscriptions WHERE section_id = :section_id AND trainee_id = :trainee_id'
-        );
-        $debtStmt->execute(array(':section_id' => $sec, ':trainee_id' => $tid));
-        $totalDebt = round((float) $debtStmt->fetchColumn(), 2);
+        if ($row['sub_id'] !== null) {
+            $used = (int) $row['used_sessions'];
+            $total = (int) $row['total_sessions'];
+            $remaining = max(0, $total - $used);
+            $isExpired = ($row['end_date'] < $today);
+            if ($isExpired && $remaining <= 0) {
+                $status = 'expired_empty';
+            } elseif ($isExpired && $remaining > 0) {
+                $status = 'expired_sessions';
+            } elseif (!$isExpired && $remaining <= 0) {
+                $status = 'active_empty';
+            } else {
+                $status = 'active';
+            }
 
-        $out[] = array(
-            'id' => $tid,
+            $sub = array(
+                'id' => (int) $row['sub_id'],
+                'planKey' => $row['plan_key'],
+                'planName' => $row['plan_name'],
+                'packageKey' => $row['package_key'],
+                'packageName' => $row['package_name'],
+                'totalSessions' => $total,
+                'usedSessions' => $used,
+                'totalPrice' => (float) $row['total_price'],
+                'paidAmount' => (float) $row['paid_amount'],
+                'remainingDebt' => (float) $row['remaining_debt'],
+                'cancelledDebt' => (float) $row['cancelled_debt'],
+                'startDate' => $row['start_date'],
+                'endDate' => $row['end_date'],
+                'isMigrated' => (bool) $row['is_migrated'],
+            );
+        }
+
+        $traineeObj = array(
+            'id' => (int) $row['id'],
             'fullName' => $row['full_name'],
             'phone' => $row['phone'],
             'notes' => $row['notes'],
             'createdAt' => $row['created_at'],
-            'totalDebt' => $totalDebt,
+        );
+
+        $out[] = array(
+            'id' => $traineeObj['id'],
+            'fullName' => $traineeObj['fullName'],
+            'phone' => $traineeObj['phone'],
+            'notes' => $traineeObj['notes'],
+            'createdAt' => $traineeObj['createdAt'],
+            'trainee' => $traineeObj,
+            'subscription' => $sub,
+            'usedSessions' => $used,
+            'remainingSessions' => $remaining,
+            'totalDebt' => round((float) $row['total_debt'], 2),
+            'lastAttendance' => $row['last_attendance'] !== null ? $row['last_attendance'] : '—',
+            'status' => $status,
         );
     }
 
