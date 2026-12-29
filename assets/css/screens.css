@@ -10,15 +10,66 @@
 .stat-value.is-success { color: var(--color-success); }
 .stat-value.is-error { color: var(--color-error); }
 .stat-label {
-  font-size: var(--font-size-label-md);
+  font-size: var(--font-size-title-md);
   font-weight: 600;
-  line-height: 20px;
-  color: var(--color-on-surface-variant);
+  line-height: 24px;
+  color: var(--color-deep-blue);
 }
 .stat-meta {
   font-size: var(--font-size-body-sm);
   line-height: 20px;
   color: var(--color-on-surface-variant);
+}
+
+.stat-card {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stat-card.is-primary {
+  background-color: var(--color-primary-container);
+}
+
+.stat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  color: var(--color-deep-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon.is-primary {
+  color: var(--color-primary);
+}
+
+.stat-icon.is-warning {
+  color: var(--color-warning);
+  background-color: var(--color-warning-container);
+}
+
+.quick-action-card {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
 }
 
 .tabs-bar {
