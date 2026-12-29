@@ -28,8 +28,8 @@
 - Static audit: **0 unregistered routes**, **0 ES6/modern API leaks**, **0 external URLs**.
 
 ## Remaining Limitations & Known Notes
-1. **Missing self-hosted Cairo fonts**: `assets/fonts/cairo-regular.woff2`, `cairo-semibold.woff2`, and `cairo-bold.woff2` are not yet placed in `assets/fonts/`. No external CDN is used; the UI falls back cleanly to system fonts (`Segoe UI`, `Tahoma`, `Arial`, `sans-serif`).
-2. **Browser visual/DOM audit not executed**: Live Chrome audit was blocked because Chrome remote debugging (`DevToolsActivePort`) was not enabled on this machine. All JS logic and test suites were executed via Node `vm` instead.
+1. **Self-hosted Cairo fonts included**: Arabic and Latin `.woff2` files for weights `400`, `600`, and `700` are now stored locally in `assets/fonts/` and declared with `unicode-range` in `assets/css/fonts.css` — zero missing assets and zero external CDN requests.
+2. **Browser visual/DOM audit not executed**: Live Chrome audit was blocked because Chrome remote debugging (`DevToolsActivePort`) was not enabled on this machine. All JS logic and test suites were executed via Node `vm`, and CSS tokens were matched against Stitch screen HTML.
 3. **Windows 7 browser requirement**: JavaScript is pure ES5 (zero modern API leaks). CSS uses CSS custom properties (`var(--...)`) and CSS Grid, so the target machine should run **Chrome 57+** (up to Chrome 109 on Win7) or **Firefox 52+** (up to Firefox ESR 115 on Win7) — not IE11.
 4. **Backend not implemented**: Data currently persists in `localStorage` via `core/mock-db.js` (section-scoped by `sectionId`). Replace module `services/` calls with `JG.Http` when connecting the PHP + SQLite backend.
 5. **Users/RBAC management UI**: `core/permissions.js` and `modules/users/services/users-service.js` implement custom roles and allow/deny overrides, but a dedicated users-management screen is not present in the Stitch project.
