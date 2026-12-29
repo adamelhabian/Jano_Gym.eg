@@ -7,6 +7,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'db.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'helpers.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'auth.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'trainees.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'subscriptions.php';
 
 $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
 $rawUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
@@ -36,6 +37,14 @@ $routes = array(
         'PUT' => 'jg_handle_trainees_update',
     ),
     '/trainees/profile' => array('GET' => 'jg_handle_trainees_get'),
+    '/subscriptions' => array(
+        'GET' => 'jg_handle_sub_list',
+        'POST' => 'jg_handle_sub_create',
+    ),
+    '/subscriptions/detail' => array('GET' => 'jg_handle_sub_get'),
+    '/subscriptions/quote' => array('GET' => 'jg_handle_sub_quote'),
+    '/subscriptions/renew' => array('POST' => 'jg_handle_sub_renew'),
+    '/subscriptions/migrate' => array('POST' => 'jg_handle_sub_migrate'),
 );
 
 if (!isset($routes[$route])) {
