@@ -68,6 +68,39 @@
       cb(null, JG.Modules.Accounts.Service.addIncome(payload));
     },
 
+    getDebtDetailAsync: function (subId, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.get('/accounts?period=year', function (err, res) {
+          if (err || !res || !res.ok) {
+            cb(err || { message: 'تعذر تحميل تفاصيل المديونية.' }, null);
+            return;
+          }
+          var debts = res.debts || [];
+          var i;
+          for (i = 0; i < debts.length; i++) {
+            if (Number(debts[i].sub_id) === Number(subId)) {
+              cb(null, {
+                subscription: {
+                  id: Number(debts[i].sub_id),
+                  planName: debts[i].plan_name,
+                  startDate: debts[i].start_date,
+                  remainingDebt: Number(debts[i].remaining_debt)
+                },
+                trainee: {
+                  id: Number(debts[i].trainee_id),
+                  fullName: debts[i].full_name
+                }
+              });
+              return;
+            }
+          }
+          cb(null, null);
+        });
+        return;
+      }
+      cb(null, JG.Modules.Accounts.Service.getDebtDetail(subId));
+    },
+
     cancelDebtAsync: function (subId, reason, cb) {
       if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
         JG.Http.post('/accounts/cancel-debt', { subscriptionId: Number(subId), reason: reason }, function (err, res) {

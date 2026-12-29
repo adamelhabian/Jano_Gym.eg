@@ -48,6 +48,60 @@
       cb(null, JG.Modules.Trainees.Service.updateBasicInfo(traineeId, fullName));
     },
 
+    registerNewAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/trainees', { fullName: payload.fullName }, function (err, trRes) {
+          if (err || !trRes || !trRes.ok || !trRes.trainee) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر تسجيل المتدرب.' });
+            return;
+          }
+          JG.Http.post('/subscriptions', {
+            traineeId: trRes.trainee.id,
+            planKey: payload.planKey,
+            packageKey: payload.packageKey,
+            startDate: payload.startDate,
+            paidAmount: Number(payload.paidAmount || 0)
+          }, function (subErr, subRes) {
+            if (subErr || !subRes || !subRes.ok) {
+              cb(null, { ok: false, error: (subErr && subErr.message) || 'تم إنشاء المتدرب لكن تعذر إنشاء الاشتراك.' });
+              return;
+            }
+            cb(null, { ok: true, trainee: trRes.trainee, subscription: subRes.subscription });
+          });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Trainees.Service.registerNew(payload));
+    },
+
+    migrateExistingAsync: function (payload, cb) {
+      if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
+        JG.Http.post('/trainees', { fullName: payload.fullName, notes: 'بيانات منقولة من السجلات الورقية' }, function (err, trRes) {
+          if (err || !trRes || !trRes.ok || !trRes.trainee) {
+            cb(null, { ok: false, error: (err && err.message) || 'تعذر نقل بيانات المتدرب.' });
+            return;
+          }
+          JG.Http.post('/subscriptions/migrate', {
+            traineeId: trRes.trainee.id,
+            planKey: payload.planKey,
+            packageKey: payload.packageKey,
+            startDate: payload.startDate,
+            endDate: payload.endDate,
+            totalSessions: Number(payload.totalSessions),
+            usedSessions: Number(payload.usedSessions || 0)
+          }, function (subErr, subRes) {
+            if (subErr || !subRes || !subRes.ok) {
+              cb(null, { ok: false, error: (subErr && subErr.message) || 'تم إنشاء المتدرب لكن تعذر نقل الاشتراك.' });
+              return;
+            }
+            cb(null, { ok: true, trainee: trRes.trainee, subscription: subRes.subscription });
+          });
+        });
+        return;
+      }
+      cb(null, JG.Modules.Trainees.Service.migrateExisting(payload));
+    },
+
     recordPaymentAsync: function (traineeId, subscriptionId, amount, notes, cb) {
       if (JG.Auth && JG.Auth.isPhpMode && JG.Auth.isPhpMode()) {
         JG.Http.post('/accounts/collect-debt', {

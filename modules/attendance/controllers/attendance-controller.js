@@ -10,36 +10,32 @@
       var searchQuery = (queryObj && queryObj.q) ? queryObj.q : '';
       var selectedId = (queryObj && queryObj.traineeId) ? Number(queryObj.traineeId) : null;
       var lastBanner = '';
+      var seq = 0;
 
-      function draw() {
-        var matches = searchQuery ? JG.Modules.Attendance.Service.searchByName(searchQuery) : [];
-        var detail = selectedId ? JG.Modules.Attendance.Service.getTraineeDetail(selectedId) : (matches.length === 1 ? matches[0] : null);
-
-        JG.Modules.Attendance.View.render(outlet, searchQuery, matches, detail, lastBanner);
-
+      function bindCommon(restoreFocus) {
         var input = JG.Dom.qs('#att-search', outlet);
         var clearBtn = JG.Dom.qs('#att-clear', outlet);
+
+        if (restoreFocus && input) {
+          input.focus();
+          var len = input.value.length;
+          if (input.setSelectionRange) {
+            input.setSelectionRange(len, len);
+          }
+        }
 
         JG.Dom.on(input, 'input', function () {
           searchQuery = input.value;
           selectedId = null;
           lastBanner = '';
-          draw();
-          var nextInput = JG.Dom.qs('#att-search', outlet);
-          if (nextInput) {
-            nextInput.focus();
-            var len = nextInput.value.length;
-            if (nextInput.setSelectionRange) {
-              nextInput.setSelectionRange(len, len);
-            }
-          }
+          draw(true);
         });
 
         JG.Dom.on(clearBtn, 'click', function () {
           searchQuery = '';
           selectedId = null;
           lastBanner = '';
-          draw();
+          draw(false);
         });
 
         var selectRows = JG.Dom.qsa('[data-select-trainee]', outlet);
@@ -49,7 +45,7 @@
             JG.Dom.on(row, 'click', function () {
               selectedId = Number(row.getAttribute('data-select-trainee'));
               lastBanner = '';
-              draw();
+              draw(false);
             });
           })(selectRows[i]);
         }
@@ -58,21 +54,27 @@
         if (checkBtn) {
           JG.Dom.on(checkBtn, 'click', function () {
             var trId = Number(checkBtn.getAttribute('data-checkin'));
-            var d = JG.Modules.Attendance.Service.getTraineeDetail(trId);
-            JG.Modal.open({
-              title: 'تأكيد تسجيل الحضور',
-              message: 'سيتم خصم حصة واحدة للمتدرب ' + d.trainee.fullName + ' لتصبح الحصص المتبقية ' + (d.remainingSessions - 1) + ' حصص.',
-              confirmText: 'تأكيد تسجيل الحضور',
-              onConfirm: function () {
-                var res = JG.Modules.Attendance.Service.checkIn(trId, false);
-                if (res.ok) {
-                  lastBanner = 'تم تسجيل الحضور بنجاح.';
-                  selectedId = trId;
-                  draw();
-                } else {
-                  JG.Toast.error(res.error);
-                }
+            JG.Modules.Attendance.Service.getTraineeDetailAsync(trId, function (err, d) {
+              if (err || !d) {
+                JG.Toast.error('تعذر تحميل بيانات المتدرب.');
+                return;
               }
+              JG.Modal.open({
+                title: 'تأكيد تسجيل الحضور',
+                message: 'سيتم خصم حصة واحدة للمتدرب ' + d.trainee.fullName + ' لتصبح الحصص المتبقية ' + (d.remainingSessions - 1) + ' حصص.',
+                confirmText: 'تأكيد تسجيل الحضور',
+                onConfirm: function () {
+                  JG.Modules.Attendance.Service.checkInAsync(trId, false, function (cErr, res) {
+                    if (!cErr && res && res.ok) {
+                      lastBanner = 'تم تسجيل الحضور بنجاح.';
+                      selectedId = trId;
+                      draw(false);
+                    } else {
+                      JG.Toast.error((res && res.error) || (cErr && cErr.message) || 'تعذر تسجيل الحضور.');
+                    }
+                  });
+                }
+              });
             });
           });
         }
@@ -81,27 +83,55 @@
         if (ovBtn) {
           JG.Dom.on(ovBtn, 'click', function () {
             var trId = Number(ovBtn.getAttribute('data-override'));
-            var d = JG.Modules.Attendance.Service.getTraineeDetail(trId);
-            JG.Modal.open({
-              title: 'تأكيد السماح بالحضور من الكابتن',
-              message: 'سيتم تسجيل حضور استثنائي للمتدرب ' + d.trainee.fullName + ' وخصم حصة واحدة لتصبح المتبقية ' + (d.remainingSessions - 1) + ' حصص، مع بقاء تاريخ الانتهاء الأصلي (' + d.subscription.endDate + ') دون تغيير.',
-              confirmText: 'تأكيد تسجيل الحضور',
-              onConfirm: function () {
-                var res = JG.Modules.Attendance.Service.checkIn(trId, true);
-                if (res.ok) {
-                  lastBanner = 'تم تسجيل الحضور بموافقة الكابتن بنجاح.';
-                  selectedId = trId;
-                  draw();
-                } else {
-                  JG.Toast.error(res.error);
-                }
+            JG.Modules.Attendance.Service.getTraineeDetailAsync(trId, function (err, d) {
+              if (err || !d) {
+                JG.Toast.error('تعذر تحميل بيانات المتدرب.');
+                return;
               }
+              JG.Modal.open({
+                title: 'تأكيد السماح بالحضور من الكابتن',
+                message: 'سيتم تسجيل حضور استثنائي للمتدرب ' + d.trainee.fullName + ' وخصم حصة واحدة لتصبح المتبقية ' + (d.remainingSessions - 1) + ' حصص، مع بقاء تاريخ الانتهاء الأصلي (' + d.subscription.endDate + ') دون تغيير.',
+                confirmText: 'تأكيد تسجيل الحضور',
+                onConfirm: function () {
+                  JG.Modules.Attendance.Service.checkInAsync(trId, true, function (cErr, res) {
+                    if (!cErr && res && res.ok) {
+                      lastBanner = 'تم تسجيل الحضور بموافقة الكابتن بنجاح.';
+                      selectedId = trId;
+                      draw(false);
+                    } else {
+                      JG.Toast.error((res && res.error) || (cErr && cErr.message) || 'تعذر تسجيل الحضور.');
+                    }
+                  });
+                }
+              });
             });
           });
         }
       }
 
-      draw();
+      function draw(restoreFocus) {
+        var mySeq = ++seq;
+        if (selectedId) {
+          JG.Modules.Attendance.Service.getTraineeDetailAsync(selectedId, function (err, detail) {
+            if (mySeq !== seq) { return; }
+            JG.Modules.Attendance.View.render(outlet, searchQuery, [], detail || null, lastBanner);
+            bindCommon(restoreFocus);
+          });
+        } else if (searchQuery) {
+          JG.Modules.Attendance.Service.searchByNameAsync(searchQuery, function (err, matches) {
+            if (mySeq !== seq) { return; }
+            var list = matches || [];
+            var single = list.length === 1 ? list[0] : null;
+            JG.Modules.Attendance.View.render(outlet, searchQuery, list, single, lastBanner);
+            bindCommon(restoreFocus);
+          });
+        } else {
+          JG.Modules.Attendance.View.render(outlet, '', [], null, lastBanner);
+          bindCommon(restoreFocus);
+        }
+      }
+
+      draw(false);
     }
   };
 })(window);
