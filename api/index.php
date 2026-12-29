@@ -8,6 +8,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'helpers.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'auth.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'trainees.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'subscriptions.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'attendance.php';
 
 $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
 $rawUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
@@ -45,6 +46,10 @@ $routes = array(
     '/subscriptions/quote' => array('GET' => 'jg_handle_sub_quote'),
     '/subscriptions/renew' => array('POST' => 'jg_handle_sub_renew'),
     '/subscriptions/migrate' => array('POST' => 'jg_handle_sub_migrate'),
+    '/attendance' => array('GET' => 'jg_handle_att_list'),
+    '/attendance/search' => array('GET' => 'jg_handle_att_search'),
+    '/attendance/status' => array('GET' => 'jg_handle_att_status'),
+    '/attendance/check-in' => array('POST' => 'jg_handle_att_checkin'),
 );
 
 if (!isset($routes[$route])) {
